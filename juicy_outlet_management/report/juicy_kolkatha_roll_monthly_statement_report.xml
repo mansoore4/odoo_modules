@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_juicy_kolkatha_roll_monthly_statement" model="ir.actions.report">
+        <field name="name">Kolkatha Roll P&amp;L</field>
+        <field name="model">juicy.kolkatha.roll.monthly.statement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">juicy_outlet_management.report_juicy_kolkatha_roll_monthly_statement_document</field>
+        <field name="print_report_name">'Kolkatha Roll P&amp;L - %s' % (object.company_id.name)</field>
+        <field name="binding_model_id" ref="model_juicy_kolkatha_roll_monthly_statement"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_juicy_kolkatha_roll_monthly_statement_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="text-center">KOLKATHA - ROLL P&amp;L</h2>
+                        <p><strong>Outlet:</strong> <span t-field="o.company_id"/>
+                           &#160;&#160;<strong>Month:</strong> <span t-field="o.month_year" t-options="{'format': 'MMMM yyyy'}"/></p>
+                        <div class="row">
+                            <div class="col-6">
+                                <table class="table table-sm table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th class="text-end">Sale</th>
+                                            <th class="text-end">Paid</th>
+                                            <th class="text-end">Balance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="o.daily_line_ids" t-as="line">
+                                            <td><span t-field="line.entry_date"/></td>
+                                            <td class="text-end"><span t-field="line.sale_amount"/></td>
+                                            <td class="text-end"><span t-field="line.paid_amount"/></td>
+                                            <td class="text-end"><span t-field="line.balance_amount"/></td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="fw-bold">
+                                            <td>Total</td>
+                                            <td class="text-end"><span t-field="o.total_roll_sale"/></td>
+                                            <td class="text-end"><span t-field="o.total_roll_paid"/></td>
+                                            <td class="text-end"><span t-field="o.roll_balance"/></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-sm table-bordered">
+                                    <tbody>
+                                        <tr>
+                                            <td>This month royalty
+                                                (<span t-field="o.royalty_percent"/>% of Roll sale)
+                                            </td>
+                                            <td class="text-end"><span t-field="o.royalty_due"/></td>
+                                        </tr>
+                                        <tr t-foreach="o.expense_line_ids" t-as="line">
+                                            <td><span t-field="line.description"/></td>
+                                            <td class="text-end"><span t-field="line.amount"/></td>
+                                        </tr>
+                                        <tr class="fw-bold">
+                                            <td>Total Revenue from Kolkatha Roll Sales</td>
+                                            <td class="text-end"><span t-field="o.total_revenue_from_roll"/></td>
+                                        </tr>
+                                        <tr class="fw-bold">
+                                            <td>Balance to Pay Roll Vendor</td>
+                                            <td class="text-end"><span t-field="o.balance_to_pay_vendor"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

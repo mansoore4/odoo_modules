@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <record id="mail_template_company_approved" model="mail.template">
+            <field name="name">HCP Company: Registration Approved</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="subject">Your HCare Partner account is approved — CO {{ object.company_id_seq or '' }}</field>
+            <field name="email_to">{{ object.company_email or object.owner_email or object.email or '' }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="body_html" type="html">
+<div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #222; max-width: 640px;">
+    <div style="direction: ltr; text-align: left;">
+        <h2 style="color: #1a7f37; margin-bottom: 4px;">Registration Approved</h2>
+        <p>Dear <strong><t t-out="object.owner_name or object.name">Owner</t></strong>,</p>
+        <p>
+            Good news — your company <strong><t t-out="object.name">Company</t></strong>
+            (ID: <t t-out="object.company_id_seq or 'N/A'">CO-1001</t>) has been reviewed and
+            <strong>approved</strong> as a HCare Partner.
+        </p>
+        <p>
+            You can now sign in to the HCare Partner app using the email and
+            password you registered with, add your workers, and start
+            receiving job requests.
+        </p>
+        <p style="margin-top: 16px;">— The HCare Plus Team</p>
+    </div>
+    <hr style="margin: 24px 0; border: none; border-top: 1px solid #ddd;"/>
+    <div style="direction: rtl; text-align: right;">
+        <h2 style="color: #1a7f37; margin-bottom: 4px;">تمت الموافقة على التسجيل</h2>
+        <p>عزيزي <strong><t t-out="object.owner_name or object.name">Owner</t></strong>،</p>
+        <p>
+            خبر سار — تمت مراجعة شركتكم <strong><t t-out="object.name">Company</t></strong>
+            (رقم الشركة: <t t-out="object.company_id_seq or 'غير متوفر'">CO-1001</t>)
+            و<strong>تمت الموافقة</strong> عليها كشريك في HCare.
+        </p>
+        <p>
+            يمكنكم الآن تسجيل الدخول إلى تطبيق شريك HCare باستخدام البريد
+            الإلكتروني وكلمة المرور المسجلة، وإضافة العمال، والبدء في
+            استقبال طلبات الخدمة.
+        </p>
+        <p style="margin-top: 16px;">— فريق HCare Plus</p>
+    </div>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_company_rejected" model="mail.template">
+            <field name="name">HCP Company: Registration Rejected</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="subject">Update on your HCare Partner registration — CO {{ object.company_id_seq or '' }}</field>
+            <field name="email_to">{{ object.company_email or object.owner_email or object.email or '' }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="body_html" type="html">
+<div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #222; max-width: 640px;">
+    <div style="direction: ltr; text-align: left;">
+        <h2 style="color: #b42318; margin-bottom: 4px;">Registration Not Approved</h2>
+        <p>Dear <strong><t t-out="object.owner_name or object.name">Owner</t></strong>,</p>
+        <p>
+            Thank you for registering <strong><t t-out="object.name">Company</t></strong>
+            (ID: <t t-out="object.company_id_seq or 'N/A'">CO-1001</t>) as a HCare Partner.
+            After review, we are unable to approve this registration at this time.
+        </p>
+        <p>
+            If you believe this is a mistake or would like more information,
+            please contact our support team so we can help resolve it.
+        </p>
+        <p style="margin-top: 16px;">— The HCare Plus Team</p>
+    </div>
+    <hr style="margin: 24px 0; border: none; border-top: 1px solid #ddd;"/>
+    <div style="direction: rtl; text-align: right;">
+        <h2 style="color: #b42318; margin-bottom: 4px;">لم تتم الموافقة على التسجيل</h2>
+        <p>عزيزي <strong><t t-out="object.owner_name or object.name">Owner</t></strong>،</p>
+        <p>
+            نشكركم على تسجيل شركة <strong><t t-out="object.name">Company</t></strong>
+            (رقم الشركة: <t t-out="object.company_id_seq or 'غير متوفر'">CO-1001</t>) كشريك في HCare.
+            بعد المراجعة، لا يمكننا الموافقة على هذا التسجيل في الوقت الحالي.
+        </p>
+        <p>
+            إذا كنتم تعتقدون أن هذا خطأ أو ترغبون بمزيد من المعلومات،
+            يرجى التواصل مع فريق الدعم للمساعدة في حل الأمر.
+        </p>
+        <p style="margin-top: 16px;">— فريق HCare Plus</p>
+    </div>
+</div>
+            </field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- LIST VIEW -->
+    <record id="view_transfer_approval_config_list" model="ir.ui.view">
+        <field name="name">transfer.approval.config.list</field>
+        <field name="model">transfer.approval.config</field>
+        <field name="arch" type="xml">
+            <list string="Internal Transfer Approvers" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="approver_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="action_transfer_approval_config" model="ir.actions.act_window">
+        <field name="name">Internal Transfer Approval</field>
+        <field name="res_model">transfer.approval.config</field>
+        <field name="view_mode">list</field>
+    </record>
+
+
+    <!-- MENU under Settings > Technical -->
+    <menuitem
+            id="menu_approval_steps_top"
+            name="Approval Steps"
+            parent="base.menu_custom"
+            sequence="25"
+            groups="base.group_no_one"/>
+
+    <menuitem
+            id="menu_transfer_approval_config"
+            name="Internal Transfer Approval"
+            parent="menu_approval_steps_top"
+            action="action_transfer_approval_config"
+            sequence="10"
+            groups="base.group_no_one"/>
+</odoo>

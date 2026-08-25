@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Cross-company work history — completed/pending/cancelled works for all
+         partner companies, with settlement balance visible per row via the
+         invoice/payout smart buttons already on the booking form. -->
+    <record id="view_hcp_work_history_list" model="ir.ui.view">
+        <field name="name">hcp.work.history.list</field>
+        <field name="model">hcp.booking</field>
+        <field name="arch" type="xml">
+            <list decoration-success="partner_status == 'closed'"
+                  decoration-danger="partner_status == 'cancelled'"
+                  decoration-info="partner_status not in ('closed', 'cancelled')">
+                <field name="booking_number"/>
+                <field name="partner_company_id" string="Partner Company"/>
+                <field name="accepted_worker_id" string="Worker"/>
+                <field name="service_id"/>
+                <field name="booking_date"/>
+                <field name="partner_status" string="Status"/>
+                <field name="final_amount" string="Amount (SAR)"/>
+                <field name="payment_status"/>
+                <field name="is_settled" string="Settled"/>
+                <field name="settlement_reference" string="Settlement"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hcp_work_history_search" model="ir.ui.view">
+        <field name="name">hcp.work.history.search</field>
+        <field name="model">hcp.booking</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="booking_number"/>
+                <field name="partner_company_id"/>
+                <field name="accepted_worker_id"/>
+                <filter string="Completed" name="filter_completed"
+                        domain="[('partner_status', '=', 'closed')]"/>
+                <filter string="Pending" name="filter_pending"
+                        domain="[('partner_status', 'not in', ['closed', 'cancelled'])]"/>
+                <filter string="Cancelled" name="filter_cancelled"
+                        domain="[('partner_status', '=', 'cancelled')]"/>
+                <separator/>
+                <filter string="Settled" name="filter_settled"
+                        domain="[('is_settled', '=', True)]"/>
+                <filter string="Unsettled" name="filter_unsettled"
+                        domain="[('is_settled', '=', False)]"/>
+                <separator/>
+                <group>
+                    <filter string="Partner Company" name="groupby_company"
+                            context="{'group_by': 'partner_company_id'}"/>
+                    <filter string="Worker" name="groupby_worker"
+                            context="{'group_by': 'accepted_worker_id'}"/>
+                    <filter string="Status" name="groupby_status"
+                            context="{'group_by': 'partner_status'}"/>
+                    <filter string="Settled" name="groupby_settled"
+                            context="{'group_by': 'is_settled'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Adds a Settlement smart button to the base hcp.booking form (hcp_v3),
+         which otherwise shows none of the hcp_partner dispatch/settlement fields. -->
+    <record id="view_hcp_booking_form_settlement_button" model="ir.ui.view">
+        <field name="name">hcp.booking.form.settlement.button</field>
+        <field name="model">hcp.booking</field>
+        <field name="inherit_id" ref="hcp_v3.view_hcp_booking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button"
+                        type="object"
+                        name="action_view_settlement"
+                        icon="fa-money"
+                        invisible="not is_settled">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Settlement</span>
+                        <span class="o_stat_value"><field name="settlement_reference" readonly="1"/></span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_hcp_work_history" model="ir.actions.act_window">
+        <field name="name">Work History</field>
+        <field name="res_model">hcp.booking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('partner_company_id', '!=', False)]</field>
+        <field name="search_view_id" ref="view_hcp_work_history_search"/>
+        <field name="context">{'search_default_groupby_company': 1}</field>
+        <field name="view_ids" eval="[(5,0,0),
+            (0,0,{'view_mode':'list','view_id':ref('view_hcp_work_history_list')})]"/>
+    </record>
+</odoo>

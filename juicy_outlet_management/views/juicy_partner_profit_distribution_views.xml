@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Partner-Outlet Share Configuration -->
+    <record id="view_juicy_partner_outlet_share_list" model="ir.ui.view">
+        <field name="name">juicy.partner.outlet.share.list</field>
+        <field name="model">juicy.partner.outlet.share</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="partner_id"/>
+                <field name="company_id" domain="[('id', 'in', allowed_company_ids)]"/>
+                <field name="share_percent"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_juicy_partner_outlet_share_form" model="ir.ui.view">
+        <field name="name">juicy.partner.outlet.share.form</field>
+        <field name="model">juicy.partner.outlet.share</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="partner_id"/>
+                        <field name="company_id" domain="[('id', 'in', allowed_company_ids)]"/>
+                        <field name="share_percent"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_juicy_partner_outlet_share_search" model="ir.ui.view">
+        <field name="name">juicy.partner.outlet.share.search</field>
+        <field name="model">juicy.partner.outlet.share</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="company_id"/>
+                <group>
+                    <filter name="group_partner" string="Partner" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_outlet" string="Outlet" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_juicy_partner_outlet_share" model="ir.actions.act_window">
+        <field name="name">Partner Outlet Share Configuration</field>
+        <field name="res_model">juicy.partner.outlet.share</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_juicy_partner_outlet_share_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Configure how much of each outlet's monthly profit a partner/investor is entitled to.
+            </p>
+        </field>
+    </record>
+
+    <!-- Generate Monthly Distribution (wizard) -->
+    <record id="view_juicy_partner_profit_distribution_generate_form" model="ir.ui.view">
+        <field name="name">juicy.partner.profit.distribution.generate.form</field>
+        <field name="model">juicy.partner.profit.distribution.generate</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>
+                    Creates/updates one Profit Distribution per partner for the chosen month,
+                    with one line per outlet they hold a configured share in. Only outlets
+                    whose Monthly Settlement is Confirmed for that month are included.
+                    Distributions already marked Paid are left untouched.
+                </p>
+                <group>
+                    <field name="period"/>
+                </group>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate"
+                            class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_juicy_partner_profit_distribution_generate" model="ir.actions.act_window">
+        <field name="name">Generate Monthly Distribution</field>
+        <field name="res_model">juicy.partner.profit.distribution.generate</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Partner Profit Distribution -->
+    <record id="view_juicy_partner_profit_distribution_list" model="ir.ui.view">
+        <field name="name">juicy.partner.profit.distribution.list</field>
+        <field name="model">juicy.partner.profit.distribution</field>
+        <field name="arch" type="xml">
+            <list decoration-success="payment_status == 'paid'">
+                <field name="month_year"/>
+                <field name="company_id"/>
+                <field name="shop_profit" sum="Total"/>
+                <field name="net_profit_distribution" sum="Total"/>
+                <field name="payment_status" widget="badge"
+                       decoration-info="payment_status == 'pending'"
+                       decoration-success="payment_status == 'paid'"/>
+                <field name="payment_date"/>
+                <field name="payment_mode"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_juicy_partner_profit_distribution_form" model="ir.ui.view">
+        <field name="name">juicy.partner.profit.distribution.form</field>
+        <field name="model">juicy.partner.profit.distribution</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_populate_partners" type="object"
+                            string="Populate" class="oe_highlight"
+                            invisible="payment_status == 'paid'"/>
+                    <button name="action_recompute_lines" type="object"
+                            string="Recompute"
+                            invisible="payment_status == 'paid'"/>
+                    <button name="action_reset_to_pending" type="object"
+                            string="Reset to Pending"
+                            invisible="payment_status != 'paid'"
+                            groups="juicy_outlet_management.group_manager"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Paid" bg_color="text-bg-success"
+                            invisible="payment_status != 'paid'"/>
+                    <group>
+                        <group>
+                            <field name="company_id" domain="[('id', 'in', allowed_company_ids)]"
+                                   readonly="payment_status == 'paid'"/>
+                            <field name="month_year" readonly="payment_status == 'paid'"/>
+                        </group>
+                        <group>
+                            <field name="payment_status" readonly="payment_status == 'paid'"/>
+                            <field name="payment_date" invisible="payment_status != 'paid'"/>
+                            <field name="payment_mode" invisible="payment_status != 'paid'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Profit Distribution Waterfall">
+                        <group>
+                            <field name="shop_profit" readonly="1"/>
+                            <field name="franchise_royalty_percent" readonly="payment_status == 'paid'"/>
+                            <field name="franchise_royalty_amount" readonly="1"/>
+                            <field name="royalty_tax_percent" readonly="payment_status == 'paid'"/>
+                            <field name="royalty_tax_amount" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="balance_profit" readonly="1" class="fw-bold"/>
+                            <field name="working_partner_percent" readonly="payment_status == 'paid'"/>
+                            <field name="working_partner_amount" readonly="1"/>
+                            <field name="net_profit_distribution" readonly="1" class="fw-bold"/>
+                        </group>
+                    </group>
+                    <field name="partner_line_ids" readonly="payment_status == 'paid'">
+                        <list editable="bottom" create="false">
+                            <field name="partner_id"/>
+                            <field name="share_percent"/>
+                            <field name="partner_share_amount" readonly="1"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="total_partner_share_amount" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_juicy_partner_profit_distribution_search" model="ir.ui.view">
+        <field name="name">juicy.partner.profit.distribution.search</field>
+        <field name="model">juicy.partner.profit.distribution</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                <field name="month_year"/>
+                <filter name="pending" string="Pending" domain="[('payment_status', '=', 'pending')]"/>
+                <filter name="paid" string="Paid" domain="[('payment_status', '=', 'paid')]"/>
+                <group>
+                    <filter name="group_company" string="Outlet" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'month_year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_juicy_partner_profit_distribution" model="ir.actions.act_window">
+        <field name="name">Partner Profit Distribution</field>
+        <field name="res_model">juicy.partner.profit.distribution</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

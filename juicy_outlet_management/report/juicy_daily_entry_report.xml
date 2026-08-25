@@ -1,0 +1,485 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The company default paperformat reserves ~52mm top / 32mm bottom
+         margin for Odoo's standard external letterhead/footer. This
+         report draws its own compact branded header instead (no
+         web.external_layout), so it gets its own tight paperformat -
+         otherwise that reserved space renders as pure blank space. -->
+    <record id="paperformat_juicy_daily_entry" model="report.paperformat">
+        <field name="name">Daily Outlet Summary</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_juicy_daily_entry" model="ir.actions.report">
+        <field name="name">Daily Outlet Summary</field>
+        <field name="model">juicy.daily.entry</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">juicy_outlet_management.report_juicy_daily_entry_document</field>
+        <field name="print_report_name">'Daily Entry - %s' % (object.display_name)</field>
+        <field name="binding_model_id" ref="model_juicy_daily_entry"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_juicy_daily_entry"/>
+    </record>
+
+    <template id="report_juicy_daily_entry_document">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <div class="page o_juicy_dr">
+                    <style>
+                        .o_juicy_dr { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222;
+                        font-size: 15px; }
+                        .o_juicy_dr_header { border-bottom: 3px solid #EA1F1F; padding-bottom: 14px; margin-bottom:
+                        20px; }
+                        .o_juicy_dr_brand { overflow: hidden; }
+                        .o_juicy_dr_brand img { float: left; height: 62px; margin-right: 16px; }
+                        .o_juicy_dr_brand > div { overflow: hidden; padding-top: 2px; }
+                        .o_juicy_dr_brand_name { font-size: 24px; font-weight: 700; color: #111; white-space: nowrap; }
+                        .o_juicy_dr_brand_sub { font-size: 13px; color: #888; text-transform: uppercase; letter-spacing:
+                        1.2px; white-space: nowrap; margin-top: 2px; }
+                        .o_juicy_dr_outlet_date { display: inline-block; margin-top: 6px; background: #EA1F1F;
+                        color: #fff; font-size: 17px; font-weight: 700; padding: 4px 12px; border-radius: 5px; }
+                        .o_juicy_dr_outlet_date strong { color: #fff; font-weight: 700; margin-right: 4px; }
+                        .o_juicy_stats { display: table; width: calc(100% + 20px); margin-left: -10px; table-layout:
+                        fixed; border-collapse: separate; border-spacing: 10px 0; margin-bottom: 22px; }
+                        .o_juicy_stat { display: table-cell; border: 1px solid #eee; border-radius: 8px; padding: 16px
+                        4px; text-align: center; }
+                        .o_juicy_stat_label { font-size: 11px; text-transform: uppercase; letter-spacing: .1px; color:
+                        #999; margin-bottom: 5px; white-space: nowrap; }
+                        .o_juicy_stat_value { font-size: 19px; font-weight: 700; white-space: nowrap; letter-spacing:
+                        -.2px; }
+                        .o_juicy_stat_accent .o_juicy_stat_value { color: #EA1F1F; }
+                        .o_juicy_stat_ok .o_juicy_stat_value { color: #157347; }
+                        .o_juicy_stat_bad .o_juicy_stat_value { color: #c0392b; }
+                        .o_juicy_section { margin-bottom: 16px; }
+                        .o_juicy_section_title { font-size: 14px; font-weight: 700; text-transform: uppercase;
+                        letter-spacing: .6px; color: #EA1F1F; border-left: 4px solid #EA1F1F; padding-left: 7px;
+                        margin-bottom: 6px; }
+                        .o_juicy_table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+                        .o_juicy_table th, .o_juicy_table td { padding: 6px 7px; border-bottom: 1px solid #f0f0f0; }
+                        .o_juicy_table th { text-align: left; color: #888; font-weight: 700; font-size: 12.5px;
+                        text-transform: uppercase; border-bottom: 1px solid #ddd; }
+                        .o_juicy_table .o_juicy_total_row td { font-weight: 700; border-top: 2px solid #ddd; background:
+                        #fafafa; }
+                        .o_juicy_table .o_juicy_empty_row td { color: #aaa; font-style: italic; }
+                        .o_juicy_table tr:last-child td { border-bottom: 1px solid #ddd; }
+                        .o_juicy_text_end { text-align: right; }
+                        .o_juicy_two_col { display: table; width: calc(100% + 44px); margin-left: -22px; table-layout:
+                        fixed; border-collapse: separate; border-spacing: 22px 0; }
+                        .o_juicy_two_col > div { display: table-cell; vertical-align: top; }
+                        .o_juicy_result_box { margin-top: 4px; border-radius: 6px; padding: 12px 16px; display: flex;
+                        justify-content: space-between; align-items: center; }
+                        .o_juicy_result_box.o_positive { background: #eafaf1; border: 1px solid #b7e4c7; }
+                        .o_juicy_result_box.o_negative { background: #fdecea; border: 1px solid #f5c2c0; }
+                        .o_juicy_result_box .o_label { font-size: 16px; font-weight: 700; color: #333; }
+                        .o_juicy_result_box .o_value { font-size: 22px; font-weight: 700; }
+                        .o_juicy_result_box.o_positive .o_value { color: #157347; }
+                        .o_juicy_result_box.o_negative .o_value { color: #c0392b; }
+                        .o_juicy_remarks { margin-top: 14px; font-size: 14px; color: #444; background: #fafafa; border:
+                        1px solid #eee; border-radius: 6px; padding: 8px 10px; }
+                        .o_juicy_footer_meta { margin-top: 16px; font-size: 12.5px; color: #999; border-top: 1px solid
+                        #eee; padding-top: 7px; display: flex; justify-content: space-between; }
+                        .o_juicy_section, .o_juicy_stats, .o_juicy_result_box { page-break-inside: avoid; }
+                    </style>
+
+                    <div class="o_juicy_dr_header">
+                        <div class="o_juicy_dr_brand">
+                            <img src="/juicy_outlet_management/static/src/img/bjf_logo.png"/>
+                            <div>
+                                <div class="o_juicy_dr_brand_name">
+                                    <span t-field="o.company_id.name"/>
+                                </div>
+                                <div class="o_juicy_dr_brand_sub">Daily Outlet Summary</div>
+                                <div class="o_juicy_dr_outlet_date">
+                                    <strong>Date:</strong>
+                                    <span t-field="o.entry_date"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="o_juicy_stats">
+                        <div class="o_juicy_stat o_juicy_stat_accent">
+                            <div class="o_juicy_stat_label">Total Sales</div>
+                            <div class="o_juicy_stat_value">
+                                <span t-field="o.sales_amount"/>
+                            </div>
+                        </div>
+                        <div class="o_juicy_stat">
+                            <div class="o_juicy_stat_label">Total Collected</div>
+                            <div class="o_juicy_stat_value">
+                                <span t-field="o.total_collected"/>
+                            </div>
+                        </div>
+                        <div t-attf-class="o_juicy_stat {{ 'o_juicy_stat_ok' if o.collection_variance &gt;= 0 else 'o_juicy_stat_bad' }}">
+                            <div class="o_juicy_stat_label">A/C Tally Variance</div>
+                            <div class="o_juicy_stat_value">
+                                <span t-field="o.collection_variance"/>
+                            </div>
+                        </div>
+                        <div class="o_juicy_stat">
+                            <div class="o_juicy_stat_label">Daily Food Cost %</div>
+                            <div class="o_juicy_stat_value">
+                                <t t-esc="'%.2f' % o.food_cost_percentage"/>%
+                            </div>
+                        </div>
+                        <div class="o_juicy_stat">
+                            <div class="o_juicy_stat_label">Monthly Food Cost %</div>
+                            <div class="o_juicy_stat_value">
+                                <t t-esc="'%.2f' % o.food_cost_percentage_mtd"/>%
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="o_juicy_two_col">
+                        <div class="o_juicy_section">
+                            <div class="o_juicy_section_title">Sales</div>
+                            <table class="o_juicy_table">
+                                <tr t-if="o.juicy_sale_amount">
+                                    <td>Juicy Sale</td>
+                                    <td class="o_juicy_text_end">
+                                        <span t-field="o.juicy_sale_amount"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="o.roll_sale_amount">
+                                    <td>Kolkatha Roll</td>
+                                    <td class="o_juicy_text_end">
+                                        <span t-field="o.roll_sale_amount"/>
+                                    </td>
+                                </tr>
+                                <tr class="o_juicy_total_row">
+                                    <td>Total Sales</td>
+                                    <td class="o_juicy_text_end">
+                                        <span t-field="o.sales_amount"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="o_juicy_section">
+                            <div class="o_juicy_section_title">Payment Received by Method</div>
+                            <table class="o_juicy_table">
+                                <tr t-if="o.cash_amount">
+                                    <td>Cash</td>
+                                    <td class="o_juicy_text_end">
+                                        <span t-field="o.cash_amount"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="o.bank_amount">
+                                    <td>Bank Transfer</td>
+                                    <td class="o_juicy_text_end">
+                                        <span t-field="o.bank_amount"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="o.card_amount">
+                                    <td>Card</td>
+                                    <td class="o_juicy_text_end">
+                                        <span t-field="o.card_amount"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="o.swiggy_sale_amount">
+                                    <td>Swiggy</td>
+                                    <td class="o_juicy_text_end">
+                                        <span t-field="o.swiggy_sale_amount"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="o.zomato_sale_amount">
+                                    <td>Zomato</td>
+                                    <td class="o_juicy_text_end">
+                                        <span t-field="o.zomato_sale_amount"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="o.other_online_sale_amount">
+                                    <td>Other Online Platforms</td>
+                                    <td class="o_juicy_text_end">
+                                        <span t-field="o.other_online_sale_amount"/>
+                                    </td>
+                                </tr>
+                                <tr class="o_juicy_total_row">
+                                    <td>Total Collected</td>
+                                    <td class="o_juicy_text_end">
+                                        <span t-field="o.total_collected"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="o_juicy_section">
+                        <div class="o_juicy_section_title">Kolkatha Roll Payments</div>
+                        <table class="o_juicy_table">
+                            <thead>
+                                <tr>
+                                    <th>Payment Mode</th>
+                                    <th>Remarks</th>
+                                    <th class="o_juicy_text_end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-if="not o.roll_payment_line_ids" class="o_juicy_empty_row">
+                                    <td colspan="3">No Kolkatha Roll payments recorded</td>
+                                </tr>
+                                <tr t-foreach="o.roll_payment_line_ids" t-as="line">
+                                    <td>
+                                        <span t-field="line.payment_mode"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="line.remarks"/>
+                                    </td>
+                                    <td class="o_juicy_text_end">
+                                        <span t-field="line.amount"/>
+                                    </td>
+                                </tr>
+                                <tr class="o_juicy_total_row">
+                                    <td colspan="2">Total Paid to Roll</td>
+                                    <td class="o_juicy_text_end">
+                                        <span t-field="o.total_roll_paid_amount"/>
+                                    </td>
+                                </tr>
+                                <tr class="o_juicy_total_row">
+                                    <td colspan="2">Balance to Pay</td>
+                                    <td class="o_juicy_text_end">
+                                        <span t-field="o.roll_balance_amount"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="o_juicy_two_col">
+                        <div class="o_juicy_section">
+                            <div class="o_juicy_section_title">Direct Expenses</div>
+                            <table class="o_juicy_table">
+                                <thead>
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Mode</th>
+                                        <th>Remarks</th>
+                                        <th class="o_juicy_text_end">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="not o.direct_expense_line_ids" class="o_juicy_empty_row">
+                                        <td colspan="4">No entries</td>
+                                    </tr>
+                                    <tr t-foreach="o.direct_expense_line_ids" t-as="line">
+                                        <td>
+                                            <span t-field="line.category_id"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="line.payment_mode"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="line.description"/>
+                                        </td>
+                                        <td class="o_juicy_text_end">
+                                            <span t-field="line.amount"/>
+                                        </td>
+                                    </tr>
+                                    <tr class="o_juicy_total_row">
+                                        <td colspan="3">Total Direct Expenses</td>
+                                        <td class="o_juicy_text_end">
+                                            <span t-field="o.total_direct_expenses"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="o_juicy_section">
+                            <div class="o_juicy_section_title">Indirect Expenses</div>
+                            <table class="o_juicy_table">
+                                <thead>
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Employee</th>
+                                        <th>Job Position</th>
+                                        <th>Mode</th>
+                                        <th>Remarks</th>
+                                        <th class="o_juicy_text_end">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="not o.indirect_expense_line_ids" class="o_juicy_empty_row">
+                                        <td colspan="6">No entries</td>
+                                    </tr>
+                                    <tr t-foreach="o.indirect_expense_line_ids" t-as="line">
+                                        <td>
+                                            <span t-field="line.category_id"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="line.employee_id"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="line.job_id"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="line.payment_mode"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="line.description"/>
+                                        </td>
+                                        <td class="o_juicy_text_end">
+                                            <span t-field="line.amount"/>
+                                        </td>
+                                    </tr>
+                                    <tr class="o_juicy_total_row">
+                                        <td colspan="5">Total Indirect Expenses</td>
+                                        <td class="o_juicy_text_end">
+                                            <span t-field="o.total_indirect_expenses"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="o_juicy_section">
+                        <div class="o_juicy_section_title">A/c. Tally</div>
+                        <table class="o_juicy_table">
+                            <tr t-if="o.total_direct_expenses">
+                                <td>Local Purchases (Direct Expenses)</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.total_direct_expenses"/>
+                                </td>
+                            </tr>
+                            <tr t-if="o.ac_tally_other_expense">
+                                <td>Other Expense/ Salary/Advance</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.ac_tally_other_expense"/>
+                                </td>
+                            </tr>
+                            <tr t-if="o.total_roll_paid_amount">
+                                <td>Paid to Roll</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.total_roll_paid_amount"/>
+                                </td>
+                            </tr>
+                            <tr t-if="o.swiggy_sale_amount">
+                                <td> Swiggy Sale</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.swiggy_sale_amount"/>
+                                </td>
+                            </tr>
+                            <tr t-if="o.zomato_sale_amount">
+                                <td> Zomato Sale</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.zomato_sale_amount"/>
+                                </td>
+                            </tr>
+                            <tr t-if="o.other_online_sale_amount">
+                                <td> Other Online Sale</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.other_online_sale_amount"/>
+                                </td>
+                            </tr>
+                            <tr t-if="o.cash_balance_after_expenses">
+                                <td> Cash Balance</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.cash_balance_after_expenses"/>
+                                </td>
+                            </tr>
+                            <tr t-if="o.bank_balance_after_expenses">
+                                <td> Bank Balance</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.bank_balance_after_expenses"/>
+                                </td>
+                            </tr>
+                            <tr t-if="o.card_balance_after_expenses">
+                                <td> Card Swiping</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.card_balance_after_expenses"/>
+                                </td>
+                            </tr>
+                            <tr class="o_juicy_total_row">
+                                <td>Today Sale Reconciliation (Allocation)</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.ac_tally_total"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="o_juicy_section">
+                        <div class="o_juicy_section_title">Month-to-Date Balance (Since 1st)</div>
+                        <table class="o_juicy_table">
+                            <tr t-if="o.cash_balance_mtd">
+                                <td>Cash in Hand</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.cash_balance_mtd"/>
+                                </td>
+                            </tr>
+                            <tr t-if="o.bank_balance_mtd">
+                                <td>Bank Balance</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.bank_balance_mtd"/>
+                                </td>
+                            </tr>
+                            <tr t-if="o.card_balance_mtd">
+                                <td>Card Balance</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.card_balance_mtd"/>
+                                </td>
+                            </tr>
+<!--                            <tr t-if="o.direct_expenses_mtd">-->
+<!--                                <td>Direct Expenses</td>-->
+<!--                                <td class="o_juicy_text_end">-->
+<!--                                    <span t-field="o.direct_expenses_mtd"/>-->
+<!--                                </td>-->
+<!--                            </tr>-->
+<!--                            <tr t-if="o.indirect_expenses_mtd">-->
+<!--                                <td>Indirect Expenses</td>-->
+<!--                                <td class="o_juicy_text_end">-->
+<!--                                    <span t-field="o.indirect_expenses_mtd"/>-->
+<!--                                </td>-->
+<!--                            </tr>-->
+<!--                            <tr t-if="o.roll_paid_mtd">-->
+<!--                                <td>Paid to Roll</td>-->
+<!--                                <td class="o_juicy_text_end">-->
+<!--                                    <span t-field="o.roll_paid_mtd"/>-->
+<!--                                </td>-->
+<!--                            </tr>-->
+                            <tr t-if="o.swiggy_sale_mtd">
+                                <td>Swiggy</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.swiggy_sale_mtd"/>
+                                </td>
+                            </tr>
+                            <tr t-if="o.zomato_sale_mtd">
+                                <td>Zomato</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.zomato_sale_mtd"/>
+                                </td>
+                            </tr>
+                            <tr t-if="o.other_online_sale_mtd">
+                                <td>Other Online Sale</td>
+                                <td class="o_juicy_text_end">
+                                    <span t-field="o.other_online_sale_mtd"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="o_juicy_remarks" t-if="o.remarks">
+                        <strong>Remarks:</strong>
+                        <span t-field="o.remarks"/>
+                    </div>
+
+                    <div class="o_juicy_footer_meta">
+                        <span>Entered by
+                            <span t-field="o.entered_by.name"/>
+                        </span>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

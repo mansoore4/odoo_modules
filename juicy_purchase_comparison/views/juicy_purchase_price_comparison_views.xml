@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_juicy_purchase_price_comparison_list" model="ir.ui.view">
+        <field name="name">juicy.purchase.price.comparison.list</field>
+        <field name="model">juicy.purchase.price.comparison</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false"
+                  decoration-danger="is_highest_price" decoration-success="is_lowest_price">
+                <field name="product_id"/>
+                <field name="company_id"/>
+                <field name="vendor_id"/>
+                <field name="purchase_date"/>
+                <field name="quantity"/>
+                <field name="product_uom_id"/>
+                <field name="unit_price"/>
+                <field name="total_amount" sum="Total"/>
+                <field name="highest_price_for_item" optional="hide"/>
+                <field name="lowest_price_for_item" optional="hide"/>
+                <field name="is_highest_price" column_invisible="1"/>
+                <field name="is_lowest_price" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_juicy_purchase_price_comparison_search" model="ir.ui.view">
+        <field name="name">juicy.purchase.price.comparison.search</field>
+        <field name="model">juicy.purchase.price.comparison</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="company_id"/>
+                <field name="vendor_id"/>
+                <field name="purchase_date"/>
+                <filter name="highest_only" string="Highest Price Only" domain="[('is_highest_price', '=', True)]"/>
+                <filter name="lowest_only" string="Lowest Price Only" domain="[('is_lowest_price', '=', True)]"/>
+                <group>
+                    <filter name="group_item" string="Item" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_outlet" string="Outlet" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_vendor" string="Vendor" context="{'group_by': 'vendor_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_juicy_purchase_price_comparison_pivot" model="ir.ui.view">
+        <field name="name">juicy.purchase.price.comparison.pivot</field>
+        <field name="model">juicy.purchase.price.comparison</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="product_id" type="row"/>
+                <field name="company_id" type="col"/>
+                <field name="unit_price" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_juicy_purchase_price_comparison_graph" model="ir.ui.view">
+        <field name="name">juicy.purchase.price.comparison.graph</field>
+        <field name="model">juicy.purchase.price.comparison</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="product_id"/>
+                <field name="company_id"/>
+                <field name="unit_price" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_juicy_purchase_price_comparison" model="ir.actions.act_window">
+        <field name="name">Purchase Price Comparison</field>
+        <field name="res_model">juicy.purchase.price.comparison</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="search_view_id" ref="view_juicy_purchase_price_comparison_search"/>
+        <field name="context">{'search_default_group_item': 1}</field>
+    </record>
+
+</odoo>

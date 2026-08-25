@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_juicy_food_cost_monthly" model="ir.actions.report">
+        <field name="name">Monthly Food Cost Analysis</field>
+        <field name="model">juicy.food.cost.monthly.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">juicy_outlet_management.report_juicy_food_cost_monthly_document</field>
+        <field name="print_report_name">'Monthly Food Cost Analysis'</field>
+        <field name="binding_model_id" ref="model_juicy_food_cost_monthly_report"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_juicy_food_cost_monthly_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2>Monthly Food Cost Analysis</h2>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Outlet</th>
+                                <th class="text-end">Direct Expenses</th>
+                                <th class="text-end">Sales</th>
+                                <th class="text-end">Food Cost %</th>
+                                <th class="text-end">Target %</th>
+                                <th class="text-end">Variance</th>
+                                <th class="text-end">Trend vs Prev. Month</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="docs" t-as="o">
+                                <td><span t-field="o.month_year"/></td>
+                                <td><span t-field="o.company_id"/></td>
+                                <td class="text-end"><span t-field="o.total_direct_expenses"/></td>
+                                <td class="text-end"><span t-field="o.sales_amount"/></td>
+                                <td class="text-end"><span t-field="o.food_cost_percent"/></td>
+                                <td class="text-end"><span t-field="o.target_food_cost_percent"/></td>
+                                <td class="text-end"><span t-field="o.variance_percent"/></td>
+                                <td class="text-end"><span t-field="o.trend_percent"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

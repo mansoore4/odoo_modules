@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="expense_category_shop_rent" model="juicy.expense.category">
+        <field name="name">Shop Rent</field>
+        <field name="expense_type">indirect</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="expense_category_room_rent" model="juicy.expense.category">
+        <field name="name">Room Rent</field>
+        <field name="expense_type">indirect</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="expense_category_salary" model="juicy.expense.category">
+        <field name="name">Salary</field>
+        <field name="expense_type">indirect</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="expense_category_bike_emi" model="juicy.expense.category">
+        <field name="name">Bike EMI</field>
+        <field name="expense_type">indirect</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="expense_category_kseb" model="juicy.expense.category">
+        <field name="name">Electricity (KSEB)</field>
+        <field name="expense_type">indirect</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="expense_category_wifi" model="juicy.expense.category">
+        <field name="name">Wi-Fi</field>
+        <field name="expense_type">indirect</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="expense_category_maintenance" model="juicy.expense.category">
+        <field name="name">Shop Maintenance</field>
+        <field name="expense_type">indirect</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="expense_category_staff_training" model="juicy.expense.category">
+        <field name="name">Staff Training</field>
+        <field name="expense_type">indirect</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="expense_category_repair" model="juicy.expense.category">
+        <field name="name">Repair</field>
+        <field name="expense_type">indirect</field>
+        <field name="sequence">90</field>
+    </record>
+    <record id="expense_category_staff_refreshments" model="juicy.expense.category">
+        <field name="name">Staff Refreshments</field>
+        <field name="expense_type">direct</field>
+        <field name="sequence">15</field>
+    </record>
+    <record id="expense_category_other" model="juicy.expense.category">
+        <field name="name">Other</field>
+        <field name="expense_type">indirect</field>
+        <field name="sequence">999</field>
+    </record>
+
+    <record id="expense_category_roll_food_bill" model="juicy.expense.category">
+        <field name="name">Roll Worker Food Bill</field>
+        <field name="expense_type">roll_vendor</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="expense_category_roll_room_rent" model="juicy.expense.category">
+        <field name="name">Roll Worker Room Rent</field>
+        <field name="expense_type">roll_vendor</field>
+        <field name="sequence">110</field>
+    </record>
+    <record id="expense_category_roll_other" model="juicy.expense.category">
+        <field name="name">Roll Worker Other Expense</field>
+        <field name="expense_type">roll_vendor</field>
+        <field name="sequence">120</field>
+    </record>
+
+    <record id="expense_category_platform_swiggy" model="juicy.expense.category">
+        <field name="name">Swiggy Adjustment</field>
+        <field name="expense_type">platform</field>
+        <field name="sequence">130</field>
+    </record>
+    <record id="expense_category_platform_zomato" model="juicy.expense.category">
+        <field name="name">Zomato Adjustment</field>
+        <field name="expense_type">platform</field>
+        <field name="sequence">140</field>
+    </record>
+    <record id="expense_category_platform_other" model="juicy.expense.category">
+        <field name="name">Other Platform Adjustment</field>
+        <field name="expense_type">platform</field>
+        <field name="sequence">150</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dispatch view — extends hcp.booking list with partner_status -->
+    <record id="view_hcp_dispatch_list" model="ir.ui.view">
+        <field name="name">hcp.dispatch.list</field>
+        <field name="model">hcp.booking</field>
+        <field name="arch" type="xml">
+            <list decoration-success="partner_status == 'closed'"
+                  decoration-warning="partner_status in ('offer_open','ready_to_start','on_the_way','reached','service_started')"
+                  decoration-info="partner_status in ('scheduled','pending')"
+                  decoration-danger="partner_status == 'cancelled'">
+                <field name="booking_number"/>
+                <field name="booking_contact_name" string="Customer"/>
+                <field name="service_id"/>
+                <field name="scheduled_at" string="Scheduled"/>
+                <field name="partner_status" string="Dispatch Status"/>
+                <field name="accepted_worker_id" string="Worker"/>
+                <field name="final_amount" string="Amount"/>
+                <field name="eta_minutes" string="ETA (min)"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_hcp_dispatch" model="ir.actions.act_window">
+        <field name="name">Dispatch Board</field>
+        <field name="res_model">hcp.booking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('partner_status','!=',False)]</field>
+        <field name="view_ids" eval="[(5,0,0),
+            (0,0,{'view_mode':'list','view_id':ref('view_hcp_dispatch_list')})]"/>
+    </record>
+</odoo>

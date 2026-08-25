@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_juicy_kolkatha_roll_pl" model="ir.actions.report">
+        <field name="name">Kolkatha Roll - Monthly Royalty P&amp;L</field>
+        <field name="model">juicy.kolkatha.roll.pl.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">juicy_outlet_management.report_juicy_kolkatha_roll_pl_document</field>
+        <field name="print_report_name">'Kolkatha Roll - Monthly Royalty P&amp;L'</field>
+        <field name="binding_model_id" ref="model_juicy_kolkatha_roll_pl_report"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_juicy_kolkatha_roll_pl_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <t t-set="totals" t-value="docs.get_totals()"/>
+                <div class="page">
+                    <h2>Kolkatha Roll - Monthly Royalty P&amp;L</h2>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Outlet</th>
+                                <th class="text-end">Total Roll Sale</th>
+                                <th class="text-end">Total Paid to Roll</th>
+                                <th class="text-end">Balance</th>
+                                <th class="text-end">Royalty %</th>
+                                <th class="text-end">Royalty Due</th>
+                                <th class="text-end">Roll Worker Expenses</th>
+                                <th class="text-end">Total Revenue from Roll</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="docs" t-as="o">
+                                <td><span t-field="o.month_year"/></td>
+                                <td><span t-field="o.company_id"/></td>
+                                <td class="text-end"><span t-field="o.total_roll_sale"/></td>
+                                <td class="text-end"><span t-field="o.total_roll_paid"/></td>
+                                <td class="text-end"><span t-field="o.roll_balance"/></td>
+                                <td class="text-end"><span t-field="o.royalty_percent"/>%</td>
+                                <td class="text-end"><span t-field="o.royalty_due"/></td>
+                                <td class="text-end"><span t-field="o.monthly_roll_worker_expenses"/></td>
+                                <td class="text-end"><span t-field="o.total_revenue_from_roll"/></td>
+                            </tr>
+                        </tbody>
+                        <tfoot t-if="docs">
+                            <tr class="fw-bold">
+                                <td>Total</td>
+                                <td/>
+                                <td class="text-end"><span t-esc="totals['total_roll_sale']"/></td>
+                                <td class="text-end"><span t-esc="totals['total_roll_paid']"/></td>
+                                <td class="text-end"><span t-esc="totals['roll_balance']"/></td>
+                                <td/>
+                                <td class="text-end"><span t-esc="totals['royalty_due']"/></td>
+                                <td class="text-end"><span t-esc="totals['monthly_roll_worker_expenses']"/></td>
+                                <td class="text-end"><span t-esc="totals['total_revenue_from_roll']"/></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

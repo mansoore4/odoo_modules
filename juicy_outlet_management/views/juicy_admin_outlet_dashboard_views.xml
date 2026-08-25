@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_juicy_admin_outlet_dashboard_list" model="ir.ui.view">
+        <field name="name">juicy.admin.outlet.dashboard.list</field>
+        <field name="model">juicy.admin.outlet.dashboard</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" default_order="outlet_sequence">
+                <field name="company_id" string="Outlet"/>
+                <field name="yesterday_sale"/>
+                <field name="this_month_sale"/>
+                <field name="monthly_avg_food_cost_percent" string="Monthly Avg Food Cost (%)"
+                       decoration-danger="monthly_avg_food_cost_percent &gt; 40"
+                       decoration-warning="monthly_avg_food_cost_percent &gt;= 35 and monthly_avg_food_cost_percent &lt;= 40"
+                       decoration-success="monthly_avg_food_cost_percent &lt; 35"/>
+                <field name="outlet_sequence" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_juicy_admin_outlet_dashboard" model="ir.actions.act_window">
+        <field name="name">Admin Panel - Outlet-wise Dashboard</field>
+        <field name="res_model">juicy.admin.outlet.dashboard</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>

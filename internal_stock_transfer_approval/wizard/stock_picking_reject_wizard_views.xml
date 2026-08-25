@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stock_picking_reject_wizard_form" model="ir.ui.view">
+        <field name="name">stock.picking.reject.wizard.form</field>
+        <field name="model">stock.picking.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reject Transfer">
+                <group>
+                    <field name="rejection_reason"
+                           placeholder="Enter reason for rejection..."
+                           nolabel="1"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_reject"
+                            string="Confirm Reject"
+                            type="object"
+                            class="btn-danger"/>
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

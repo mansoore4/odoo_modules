@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_hcp_worker" model="ir.sequence">
+            <field name="name">HCP Worker ID</field>
+            <field name="code">hcp.worker.sequence</field>
+            <field name="prefix">HCW-</field>
+            <field name="padding">4</field>
+            <field name="number_next">1001</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hcp_company" model="ir.sequence">
+            <field name="name">HCP Company ID</field>
+            <field name="code">hcp.company.sequence</field>
+            <field name="prefix">CO-</field>
+            <field name="padding">4</field>
+            <field name="number_next">1001</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_hcp_settlement" model="ir.sequence">
+            <field name="name">HCP Settlement Reference</field>
+            <field name="code">hcp.settlement.sequence</field>
+            <field name="prefix">STL-</field>
+            <field name="padding">6</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

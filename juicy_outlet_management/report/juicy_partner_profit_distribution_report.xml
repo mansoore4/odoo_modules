@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_juicy_partner_profit_distribution" model="ir.actions.report">
+        <field name="name">Partner Profit Distribution</field>
+        <field name="model">juicy.partner.profit.distribution</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">juicy_outlet_management.report_juicy_partner_profit_distribution_document</field>
+        <field name="print_report_name">'Partners Profit Distribution - %s - %s' % (object.company_id.name, object.month_year)</field>
+        <field name="binding_model_id" ref="model_juicy_partner_profit_distribution"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_juicy_partner_profit_distribution_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Partners' Profit Distribution (<span t-esc="o.month_year and o.month_year.strftime('%B %Y')"/>)</h2>
+                        <h4>Branch <span t-field="o.company_id"/></h4>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr><td>Shop Profit</td><td class="text-end"><span t-field="o.shop_profit"/></td></tr>
+                                <tr><td>Less: Franchise Royalty (<span t-field="o.franchise_royalty_percent"/>%)</td><td class="text-end">-<span t-field="o.franchise_royalty_amount"/></td></tr>
+                                <tr><td>Less: Royalty Tax (<span t-field="o.royalty_tax_percent"/>%)</td><td class="text-end">-<span t-field="o.royalty_tax_amount"/></td></tr>
+                                <tr class="fw-bold border-top"><td>Balance Profit</td><td class="text-end"><span t-field="o.balance_profit"/></td></tr>
+                                <tr><td>Less: Working Partner &amp; Management (<span t-field="o.working_partner_percent"/>%)</td><td class="text-end">-<span t-field="o.working_partner_amount"/></td></tr>
+                                <tr class="fw-bold border-top border-bottom"><td>Net Profit Distribution to Investors</td><td class="text-end"><span t-field="o.net_profit_distribution"/></td></tr>
+                            </tbody>
+                        </table>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Partner</th>
+                                    <th class="text-end">Ownership %</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.partner_line_ids" t-as="line">
+                                    <td><span t-field="line.partner_id"/></td>
+                                    <td class="text-end"><span t-field="line.share_percent"/></td>
+                                    <td class="text-end"><span t-field="line.partner_share_amount"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold border-top">
+                                    <td colspan="2">Total</td>
+                                    <td class="text-end"><span t-field="o.total_partner_share_amount"/></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <table class="table table-sm">
+                            <tr><td>Payment Status</td><td class="text-end"><span t-field="o.payment_status"/></td></tr>
+                            <tr t-if="o.payment_status == 'paid'"><td>Payment Date</td><td class="text-end"><span t-field="o.payment_date"/></td></tr>
+                            <tr t-if="o.payment_status == 'paid'"><td>Paid Via</td><td class="text-end"><span t-field="o.payment_mode"/></td></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

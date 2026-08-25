@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_juicy_purchase_root" name="Purchase Comparison" sequence="15"
+              web_icon="juicy_purchase_comparison,static/description/icon.png"/>
+
+    <menuitem id="menu_juicy_purchase_entry" name="Purchase Entries"
+              parent="menu_juicy_purchase_root" action="action_juicy_purchase_entry" sequence="10"/>
+    <menuitem id="menu_juicy_purchase_price_comparison" name="Price Comparison"
+              parent="menu_juicy_purchase_root" action="action_juicy_purchase_price_comparison" sequence="20"/>
+    <menuitem id="menu_juicy_purchase_product_comparison" name="Product Comparison"
+              parent="menu_juicy_purchase_root" action="action_juicy_purchase_product_comparison" sequence="30"/>
+
+</odoo>

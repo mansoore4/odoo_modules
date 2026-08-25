@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_juicy_kolkatha_roll_monthly_statement_form" model="ir.ui.view">
+        <field name="name">juicy.kolkatha.roll.monthly.statement.form</field>
+        <field name="model">juicy.kolkatha.roll.monthly.statement</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="%(action_report_juicy_kolkatha_roll_monthly_statement)d"
+                            type="action" string="Print PDF" class="btn-primary"
+                            invisible="not company_id"/>
+                </header>
+                <field name="currency_id" invisible="1"/>
+                <group>
+                    <field name="company_id" options="{'no_create': True}"/>
+                    <field name="month_year"/>
+                </group>
+                <group col="2" invisible="not company_id">
+                    <group string="Daily Ledger">
+                        <field name="daily_line_ids" nolabel="1">
+                            <list create="false" edit="false" delete="false">
+                                <field name="entry_date"/>
+                                <field name="sale_amount" sum="Total"/>
+                                <field name="paid_amount" sum="Total"/>
+                                <field name="balance_amount" sum="Total"/>
+                                <field name="currency_id" column_invisible="1"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Roll Vendor Settlement">
+                        <field name="royalty_percent"/>
+                        <field name="royalty_due"/>
+                        <field name="expense_line_ids" nolabel="1">
+                            <list create="false" edit="false" delete="false">
+                                <field name="description"/>
+                                <field name="amount" sum="Total"/>
+                                <field name="currency_id" column_invisible="1"/>
+                            </list>
+                        </field>
+                        <field name="total_revenue_from_roll" class="fw-bold"/>
+                        <field name="balance_to_pay_vendor" class="fw-bold fs-5"/>
+                    </group>
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_juicy_kolkatha_roll_monthly_statement" model="ir.actions.act_window">
+        <field name="name">Monthly Roll Statement</field>
+        <field name="res_model">juicy.kolkatha.roll.monthly.statement</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="view_id" ref="view_juicy_kolkatha_roll_monthly_statement_form"/>
+    </record>
+
+</odoo>

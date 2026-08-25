@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="juicy_outlet_management.DayDashboard">
+        <div class="o_juicy_dashboard o_juicy_day_dashboard">
+            <div class="o_juicy_dashboard_header d-flex flex-wrap align-items-center gap-2 p-3">
+                <h3 class="mb-0 me-3">Day-wise Financial Dashboard</h3>
+                <select class="form-select o_juicy_outlet_select w-auto"
+                        t-on-change="onCompanyChange">
+                    <t t-foreach="state.companies" t-as="company" t-key="company.id">
+                        <option t-att-value="company.id" t-att-selected="company.id === state.companyId">
+                            <t t-esc="company.name"/>
+                        </option>
+                    </t>
+                </select>
+                <input type="date" class="form-control w-auto"
+                       t-att-value="state.date.toISODate()"
+                       t-on-change="onDateChange"
+                       t-on-input="onDateChange"/>
+                <button class="btn btn-secondary" t-on-click="goToToday">Today</button>
+                <span class="badge o_juicy_state_badge ms-auto"
+                      t-attf-class="badge ms-auto {{ state.entry.id ? 'text-bg-success' : 'text-bg-secondary' }}">
+                    <t t-if="state.entry.id">Entered</t>
+                    <t t-else="">No entry for this date</t>
+                </span>
+            </div>
+
+            <div class="o_juicy_dashboard_body p-3" t-if="!state.loading">
+
+                <div class="o_juicy_section_title">Sales</div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6 col-md-4">
+                        <div class="o_juicy_tile o_juicy_tile_primary" t-on-click="openDailyEntry">
+                            <div class="o_juicy_tile_label">Total Sale</div>
+                            <div class="o_juicy_tile_value"><t t-esc="formatAmount(state.entry.sales_amount)"/></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="o_juicy_tile">
+                            <div class="o_juicy_tile_label">Juicy / Dine-in Sale</div>
+                            <div class="o_juicy_tile_value"><t t-esc="formatAmount(state.entry.juicy_sale_amount)"/></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="o_juicy_tile">
+                            <div class="o_juicy_tile_label">Kolkatha Roll Sale</div>
+                            <div class="o_juicy_tile_value"><t t-esc="formatAmount(state.entry.roll_sale_amount)"/></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="o_juicy_section_title">Cost &amp; Deductions</div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6 col-md-4">
+                        <div class="o_juicy_tile">
+                            <div class="o_juicy_tile_label">Deductions &amp; Salary Advance</div>
+                            <div class="o_juicy_tile_value"><t t-esc="formatAmount(state.entry.total_salary_advance)"/></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="o_juicy_tile">
+                            <div class="o_juicy_tile_label">Paid to Roll</div>
+                            <div class="o_juicy_tile_value"><t t-esc="formatAmount(state.entry.total_roll_paid_amount)"/></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="o_juicy_section_title">Payment Received by Method</div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6 col-md-3">
+                        <div class="o_juicy_tile">
+                            <div class="o_juicy_tile_label">Cash</div>
+                            <div class="o_juicy_tile_value"><t t-esc="formatAmount(state.entry.cash_amount)"/></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="o_juicy_tile">
+                            <div class="o_juicy_tile_label">Bank Transfer</div>
+                            <div class="o_juicy_tile_value"><t t-esc="formatAmount(state.entry.bank_amount)"/></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="o_juicy_tile">
+                            <div class="o_juicy_tile_label">Card</div>
+                            <div class="o_juicy_tile_value"><t t-esc="formatAmount(state.entry.card_amount)"/></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="o_juicy_tile">
+                            <div class="o_juicy_tile_label">Swiggy</div>
+                            <div class="o_juicy_tile_value"><t t-esc="formatAmount(state.entry.swiggy_sale_amount)"/></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="o_juicy_tile">
+                            <div class="o_juicy_tile_label">Zomato</div>
+                            <div class="o_juicy_tile_value"><t t-esc="formatAmount(state.entry.zomato_sale_amount)"/></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="o_juicy_tile">
+                            <div class="o_juicy_tile_label">Other Online Platforms</div>
+                            <div class="o_juicy_tile_value"><t t-esc="formatAmount(state.entry.other_online_sale_amount)"/></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="o_juicy_tile o_juicy_tile_muted">
+                            <div class="o_juicy_tile_label">Total Collected</div>
+                            <div class="o_juicy_tile_value"><t t-esc="formatAmount(state.entry.total_collected)"/></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div t-attf-class="o_juicy_tile {{ state.entry.collection_variance ? 'o_juicy_tile_danger' : 'o_juicy_tile_success' }}">
+                            <div class="o_juicy_tile_label">A/C Tally Variance</div>
+                            <div class="o_juicy_tile_value"><t t-esc="formatAmount(state.entry.collection_variance)"/></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="o_juicy_section_title">Food Cost</div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6 col-md-3">
+                        <div t-attf-class="o_juicy_tile {{ foodCostClass(state.foodCost &amp;&amp; state.foodCost.food_cost_percent) }}">
+                            <div class="o_juicy_tile_label">Today</div>
+                            <div class="o_juicy_tile_value">
+                                <t t-if="state.foodCost"><t t-esc="state.foodCost.food_cost_percent.toFixed(1)"/>%</t>
+                                <t t-else="">-</t>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div t-attf-class="o_juicy_tile {{ foodCostClass(state.monthlyFoodCost &amp;&amp; state.monthlyFoodCost.food_cost_percent) }}">
+                            <div class="o_juicy_tile_label">Monthly Average</div>
+                            <div class="o_juicy_tile_value">
+                                <t t-if="state.monthlyFoodCost"><t t-esc="state.monthlyFoodCost.food_cost_percent.toFixed(1)"/>%</t>
+                                <t t-else="">-</t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="o_juicy_section_title">Balances</div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6 col-md-3">
+                        <div class="o_juicy_tile">
+                            <div class="o_juicy_tile_label">Current Bank Balance</div>
+                            <div class="o_juicy_tile_value">
+                                <t t-if="state.balance"><t t-esc="formatAmount(state.balance.bank_balance)"/></t>
+                                <t t-else="">-</t>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="o_juicy_tile">
+                            <div class="o_juicy_tile_label">Cash on Hand</div>
+                            <div class="o_juicy_tile_value">
+                                <t t-if="state.balance"><t t-esc="formatAmount(state.balance.cash_balance)"/></t>
+                                <t t-else="">-</t>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6" t-if="state.balance">
+                        <div class="o_juicy_tile o_juicy_tile_muted">
+                            <div class="o_juicy_tile_label">As Of</div>
+                            <div class="o_juicy_tile_sub"><t t-esc="state.balance.as_of_date"/></div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-muted small">
+                    All figures except Current Bank Balance / Cash on Hand are from the selected date's Daily Entry.
+                </p>
+            </div>
+        </div>
+    </t>
+
+</templates>

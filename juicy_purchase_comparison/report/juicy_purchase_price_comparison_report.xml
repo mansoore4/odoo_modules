@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_juicy_purchase_price_comparison" model="ir.actions.report">
+        <field name="name">Purchase Price Comparison</field>
+        <field name="model">juicy.purchase.price.comparison</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">juicy_purchase_comparison.report_juicy_purchase_price_comparison_document</field>
+        <field name="print_report_name">'Purchase Price Comparison'</field>
+        <field name="binding_model_id" ref="model_juicy_purchase_price_comparison"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_juicy_purchase_price_comparison_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <t t-set="total_amount" t-value="sum(docs.mapped('total_amount'))"/>
+                <div class="page">
+                    <h2>Purchase Price Comparison</h2>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Outlet</th>
+                                <th>Vendor</th>
+                                <th>Day</th>
+                                <th class="text-end">Quantity</th>
+                                <th>UoM</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-end">Total Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="docs" t-as="o"
+                                t-attf-class="{{ 'table-danger' if o.is_highest_price else 'table-success' if o.is_lowest_price else '' }}">
+                                <td><span t-field="o.product_id"/></td>
+                                <td><span t-field="o.company_id"/></td>
+                                <td><span t-field="o.vendor_id"/></td>
+                                <td><span t-field="o.purchase_date"/></td>
+                                <td class="text-end"><span t-field="o.quantity"/></td>
+                                <td><span t-field="o.product_uom_id"/></td>
+                                <td class="text-end"><span t-field="o.unit_price"/></td>
+                                <td class="text-end"><span t-field="o.total_amount"/></td>
+                            </tr>
+                        </tbody>
+                        <tfoot t-if="docs">
+                            <tr class="fw-bold">
+                                <td colspan="7">Total</td>
+                                <td class="text-end">
+                                    <span t-esc="total_amount" t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

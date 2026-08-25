@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_juicy_monthly_settlement_list" model="ir.ui.view">
+        <field name="name">juicy.monthly.settlement.list</field>
+        <field name="model">juicy.monthly.settlement</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'confirmed'">
+                <field name="month_year"/>
+                <field name="company_id"/>
+                <field name="roll_royalty_percent"/>
+                <field name="total_revenue_from_roll" sum="Total"/>
+                <field name="net_settlement_result" sum="Total"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_juicy_monthly_settlement_form" model="ir.ui.view">
+        <field name="name">juicy.monthly.settlement.form</field>
+        <field name="model">juicy.monthly.settlement</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="oe_highlight" invisible="state != 'draft'"
+                            groups="juicy_outlet_management.group_manager"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'confirmed'"
+                            groups="juicy_outlet_management.group_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="company_id" placeholder="Outlet" options="{'no_create': True}"
+                                   domain="[('id', 'in', allowed_company_ids)]"
+                                   readonly="state == 'confirmed'"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="month_year" readonly="state == 'confirmed'"/>
+                            <field name="roll_royalty_percent" readonly="state == 'confirmed'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="entered_by" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Roll Worker Expenses">
+                            <field name="roll_expense_line_ids" readonly="state == 'confirmed'">
+                                <list editable="bottom">
+                                    <field name="category_id"
+                                           domain="[('expense_type', '=', 'roll_vendor')]"/>
+                                    <field name="description"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Sales Deductions">
+                            <field name="sales_deduction_line_ids" readonly="state == 'confirmed'">
+                                <list editable="bottom">
+                                    <field name="category_id"
+                                           domain="[('expense_type', '=', 'platform')]"/>
+                                    <field name="description"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Direct Expenses">
+                            <field name="direct_expense_line_ids" readonly="state == 'confirmed'">
+                                <list editable="bottom">
+                                    <field name="category_id"
+                                           domain="[('expense_type', '=', 'direct')]"/>
+                                    <field name="description"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Indirect Expenses">
+                            <field name="indirect_expense_line_ids" readonly="state == 'confirmed'">
+                                <list editable="bottom">
+                                    <field name="category_id"
+                                           domain="[('expense_type', '=', 'indirect'),
+                                                    ('is_salary_advance', '=', False),
+                                                    ('is_overtime', '=', False)]"/>
+                                    <field name="employee_id"
+                                           invisible="not requires_employee"
+                                           required="requires_employee"/>
+                                    <field name="job_id"
+                                           invisible="not requires_employee"
+                                           readonly="1"/>
+                                    <field name="description"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="requires_employee" column_invisible="1"/>
+                                    <field name="employee_salary_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Totals">
+                            <group>
+                                <group>
+                                    <field name="total_roll_sale_for_month" readonly="1"/>
+                                    <field name="roll_royalty_due" readonly="1"/>
+                                    <field name="total_roll_worker_expenses" readonly="1"/>
+                                    <field name="total_revenue_from_roll" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="total_sales_deductions" readonly="1"/>
+                                    <field name="total_direct_expenses" readonly="1"/>
+                                    <field name="total_indirect_expenses" readonly="1"/>
+                                    <field name="net_settlement_result" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="P&amp;L Statement" name="pl_statement">
+                            <div class="alert alert-info" role="alert">
+                                This Month's Branch P&amp;L - folds this outlet/month's Daily
+                                Entries together with the Roll Worker Expenses, Sales
+                                Deductions, Direct and Indirect Expenses entered above.
+                            </div>
+
+                            <h4>A. Revenue from Kolkatha Roll Sales</h4>
+                            <group>
+                                <group>
+                                    <field name="total_roll_sale_for_month" readonly="1"/>
+                                    <field name="roll_royalty_percent" readonly="1"/>
+                                    <field name="roll_royalty_due" readonly="1" string="This Month's Royalty"/>
+                                </group>
+                            </group>
+                            <field name="roll_expense_line_ids" readonly="1" nolabel="1">
+                                <list>
+                                    <field name="category_id"/>
+                                    <field name="description"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group>
+                                    <field name="total_revenue_from_roll" readonly="1" string="Total A"/>
+                                </group>
+                            </group>
+
+                            <h4>B. Revenue from Juicy Sales</h4>
+                            <group>
+                                <group>
+                                    <field name="total_juicy_sales_for_month" readonly="1" string="Juicy Sale"/>
+                                </group>
+                            </group>
+                            <field name="sales_deduction_line_ids" readonly="1" nolabel="1">
+                                <list>
+                                    <field name="category_id"/>
+                                    <field name="description"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group>
+                                    <field name="total_revenue_from_juicy" readonly="1" string="Total B"/>
+                                </group>
+                            </group>
+
+                            <h4>C. Direct Expenses</h4>
+                            <p class="text-muted mb-1">From Daily Entries (this month), by category:</p>
+                            <field name="daily_direct_expense_breakdown" readonly="1" nolabel="1"/>
+                            <p class="text-muted mb-1 mt-2">Added at month-end (this Settlement):</p>
+                            <field name="direct_expense_line_ids" readonly="1" nolabel="1">
+                                <list>
+                                    <field name="category_id"/>
+                                    <field name="description"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group>
+                                    <field name="statement_food_cost_percent" readonly="1"/>
+                                    <field name="statement_direct_expenses_total" readonly="1" string="Total C"/>
+                                </group>
+                            </group>
+
+                            <h4 class="text-bg-light p-2">Gross Profit from Total Sales (A + B - C)</h4>
+                            <group>
+                                <group>
+                                    <field name="statement_gross_profit" readonly="1" nolabel="1"
+                                           class="fw-bold fs-5"/>
+                                </group>
+                            </group>
+
+                            <h4>D. Indirect Expenses</h4>
+                            <p class="text-muted mb-1">Added at month-end (this Settlement):</p>
+                            <field name="indirect_expense_line_ids" readonly="1" nolabel="1">
+                                <list>
+                                    <field name="category_id"/>
+                                    <field name="employee_id" invisible="not requires_employee"/>
+                                    <field name="job_id" invisible="not requires_employee"/>
+                                    <field name="description"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="requires_employee" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group>
+                                    <field name="total_indirect_expenses" readonly="1" string="Total D"/>
+                                </group>
+                            </group>
+
+                            <h4>E. Indirect Expenses from Daily Sales Entry Sheet (Deductions)</h4>
+                            <p class="text-muted mb-1">Total Salary Expense (This Month) - Salary/Advance paid via Daily Entries + Pending Salary from the Employee Salary register:</p>
+                            <field name="daily_salary_breakdown" readonly="1" nolabel="1"/>
+                            <p class="text-muted mb-1 mt-2">Other expenses, by category:</p>
+                            <field name="daily_indirect_expense_breakdown" readonly="1" nolabel="1"/>
+                            <group>
+                                <group>
+                                    <field name="total_daily_salary_advance" readonly="1"/>
+                                    <field name="total_pending_salary_for_month" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="statement_indirect_expenses_daily_total" readonly="1" string="Total E"/>
+                                </group>
+                            </group>
+
+                            <h4 class="text-bg-light p-2">Net Profit of This Month (A + B - C - D - E)</h4>
+                            <group>
+                                <group>
+                                    <field name="statement_net_profit" readonly="1" nolabel="1"
+                                           class="fw-bold fs-4"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_juicy_monthly_settlement_search" model="ir.ui.view">
+        <field name="name">juicy.monthly.settlement.search</field>
+        <field name="model">juicy.monthly.settlement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                <field name="month_year"/>
+                <filter name="this_month" string="This Month"
+                        domain="[('month_year', '&gt;=', context_today().strftime('%Y-%m-01'))]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <group>
+                    <filter name="group_outlet" string="Outlet" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'month_year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_juicy_monthly_settlement" model="ir.actions.act_window">
+        <field name="name">Monthly Settlements</field>
+        <field name="res_model">juicy.monthly.settlement</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_this_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create this month's Monthly Settlement for an outlet.
+            </p>
+        </field>
+    </record>
+
+</odoo>

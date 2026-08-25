@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hcp_company_list" model="ir.ui.view">
+        <field name="name">hcp.company.list</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list decoration-success="partner_status == 'approved'"
+                  decoration-warning="partner_status == 'pending'"
+                  decoration-danger="partner_status in ('rejected','suspended')">
+                <field name="company_id_seq" string="Company ID"/>
+                <field name="name" string="Company Name"/>
+                <field name="company_email"/>
+                <field name="company_phone"/>
+                <field name="owner_name"/>
+                <field name="partner_status" string="Status"/>
+                <field name="agreement_accepted" string="Agreement"/>
+                <field name="hcp_worker_count" string="Workers"/>
+                <field name="hcp_total_works" string="Total Works"/>
+                <field name="hcp_balance_to_pay" string="Balance to Pay (SAR)"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hcp_company_form" model="ir.ui.view">
+        <field name="name">hcp.company.form</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="partner_status" widget="statusbar"
+                           statusbar_visible="pending,approved,rejected,suspended"/>
+                    <button name="action_approve" string="Approve" type="object"
+                            class="btn-success" invisible="partner_status == 'approved'"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            class="btn-danger"
+                            invisible="partner_status in ('rejected','suspended')"/>
+                    <button name="action_suspend" string="Suspend" type="object"
+                            invisible="partner_status in ('suspended','rejected')"/>
+                    <button name="action_reset_pending" string="Reset to Pending"
+                            type="object" invisible="partner_status == 'pending'"/>
+                </header>
+                <sheet>
+
+                    <!-- ── Smart Buttons ─────────────────────────────── -->
+                    <div name="button_box" class="oe_button_box">
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_hcp_total_works" icon="fa-briefcase">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="hcp_total_works"/></span>
+                                <span class="o_stat_text">Total Works</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_hcp_completed_works" icon="fa-check-circle">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="hcp_completed_works"/></span>
+                                <span class="o_stat_text">Completed</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_hcp_pending_works" icon="fa-clock-o">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="hcp_pending_works"/></span>
+                                <span class="o_stat_text">Pending</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_hcp_cancelled_works" icon="fa-ban">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="hcp_cancelled_works"/></span>
+                                <span class="o_stat_text">Cancelled</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_hcp_balance" icon="fa-money">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="hcp_balance_to_pay"/></span>
+                                <span class="o_stat_text">Balance to Pay (SAR)</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Company Name"/></h1>
+                        <h3><field name="company_id_seq" readonly="1"/></h3>
+                    </div>
+                    <group>
+                        <group string="Company Info">
+                            <field name="company_email"/>
+                            <field name="company_phone"/>
+                            <field name="cr_number"/>
+                            <field name="vat_number"/>
+                            <field name="commercial_registration"/>
+                            <field name="national_address"/>
+                        </group>
+                        <group string="Owner">
+                            <field name="owner_name"/>
+                            <field name="owner_national_id"/>
+                            <field name="owner_mobile"/>
+                            <field name="owner_email"/>
+                        </group>
+                    </group>
+                    <group string="Documents">
+                        <label for="doc_cr_url" string="CR Document"/>
+                        <div class="o_row">
+                            <field name="doc_cr_url" nolabel="1" placeholder="Not uploaded"/>
+                            <button name="action_view_document" type="object"
+                                    string="View" icon="fa-eye" class="btn-link"
+                                    context="{'doc_field': 'doc_cr_url'}"
+                                    invisible="not doc_cr_url"/>
+                            <button name="action_download_document" type="object"
+                                    string="Download" icon="fa-download" class="btn-link"
+                                    context="{'doc_field': 'doc_cr_url'}"
+                                    invisible="not doc_cr_url"/>
+                        </div>
+                        <label for="doc_vat_url" string="VAT Document"/>
+                        <div class="o_row">
+                            <field name="doc_vat_url" nolabel="1" placeholder="Not uploaded"/>
+                            <button name="action_view_document" type="object"
+                                    string="View" icon="fa-eye" class="btn-link"
+                                    context="{'doc_field': 'doc_vat_url'}"
+                                    invisible="not doc_vat_url"/>
+                            <button name="action_download_document" type="object"
+                                    string="Download" icon="fa-download" class="btn-link"
+                                    context="{'doc_field': 'doc_vat_url'}"
+                                    invisible="not doc_vat_url"/>
+                        </div>
+                        <label for="doc_national_addr_url" string="National Address Document"/>
+                        <div class="o_row">
+                            <field name="doc_national_addr_url" nolabel="1" placeholder="Not uploaded"/>
+                            <button name="action_view_document" type="object"
+                                    string="View" icon="fa-eye" class="btn-link"
+                                    context="{'doc_field': 'doc_national_addr_url'}"
+                                    invisible="not doc_national_addr_url"/>
+                            <button name="action_download_document" type="object"
+                                    string="Download" icon="fa-download" class="btn-link"
+                                    context="{'doc_field': 'doc_national_addr_url'}"
+                                    invisible="not doc_national_addr_url"/>
+                        </div>
+                        <label for="doc_owner_id_url" string="Owner ID Document"/>
+                        <div class="o_row">
+                            <field name="doc_owner_id_url" nolabel="1" placeholder="Not uploaded"/>
+                            <button name="action_view_document" type="object"
+                                    string="View" icon="fa-eye" class="btn-link"
+                                    context="{'doc_field': 'doc_owner_id_url'}"
+                                    invisible="not doc_owner_id_url"/>
+                            <button name="action_download_document" type="object"
+                                    string="Download" icon="fa-download" class="btn-link"
+                                    context="{'doc_field': 'doc_owner_id_url'}"
+                                    invisible="not doc_owner_id_url"/>
+                        </div>
+                        <label for="doc_logo_url" string="Company Logo"/>
+                        <div class="o_row">
+                            <field name="doc_logo_url" nolabel="1" placeholder="Not uploaded"/>
+                            <button name="action_view_document" type="object"
+                                    string="View" icon="fa-eye" class="btn-link"
+                                    context="{'doc_field': 'doc_logo_url'}"
+                                    invisible="not doc_logo_url"/>
+                            <button name="action_download_document" type="object"
+                                    string="Download" icon="fa-download" class="btn-link"
+                                    context="{'doc_field': 'doc_logo_url'}"
+                                    invisible="not doc_logo_url"/>
+                        </div>
+                    </group>
+                    <group string="Partner Agreement">
+                        <field name="agreement_accepted" readonly="1"/>
+                        <field name="agreement_accepted_at" readonly="1"/>
+                        <field name="agreement_version" readonly="1"/>
+                        <field name="agreement_accepted_ip" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Workers">
+                            <field name="hcp_worker_ids">
+                                <list>
+                                    <field name="worker_id_seq" string="Worker ID"/>
+                                    <field name="name"/>
+                                    <field name="phone"/>
+                                    <field name="availability"/>
+                                    <field name="is_active" string="Active"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Settlements">
+                            <field name="hcp_settlement_ids">
+                                <list>
+                                    <field name="reference"/>
+                                    <field name="period_type"/>
+                                    <field name="period_start"/>
+                                    <field name="period_end"/>
+                                    <field name="hcare_payout" string="Payout (SAR)"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Work History">
+                            <field name="hcp_booking_ids" readonly="1">
+                                <list decoration-success="partner_status == 'closed'"
+                                      decoration-danger="partner_status == 'cancelled'"
+                                      decoration-info="partner_status not in ('closed', 'cancelled')">
+                                    <field name="booking_number"/>
+                                    <field name="accepted_worker_id" string="Worker"/>
+                                    <field name="service_id"/>
+                                    <field name="booking_date"/>
+                                    <field name="partner_status" string="Status"/>
+                                    <field name="final_amount" string="Amount (SAR)"/>
+                                    <field name="is_settled" string="Settled"/>
+                                    <field name="settlement_reference" string="Settlement"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hcp_partner_companies" model="ir.actions.act_window">
+        <field name="name">Partner Companies</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('hcp_is_partner_company','=',True)]</field>
+        <field name="context">{'default_hcp_is_partner_company': True, 'default_is_company': True}</field>
+        <field name="view_ids" eval="[(5,0,0),
+            (0,0,{'view_mode':'list','view_id':ref('view_hcp_company_list')}),
+            (0,0,{'view_mode':'form','view_id':ref('view_hcp_company_form')})]"/>
+    </record>
+
+    <!-- ── Reporting: list + pivot analysis on HCare partner companies ──────── -->
+    <record id="view_hcp_company_reporting_search" model="ir.ui.view">
+        <field name="name">hcp.company.reporting.search</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <search string="HCare Partner Companies Analysis">
+                <field name="name" string="Company"/>
+                <filter string="Approved" name="filter_approved" domain="[('partner_status','=','approved')]"/>
+                <filter string="Pending" name="filter_pending" domain="[('partner_status','=','pending')]"/>
+                <filter string="Suspended" name="filter_suspended" domain="[('partner_status','=','suspended')]"/>
+                <group>
+                    <filter string="Status" name="groupby_partner_status" context="{'group_by':'partner_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_hcp_company_pivot" model="ir.ui.view">
+        <field name="name">hcp.company.pivot</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <pivot string="HCare Partner Companies Analysis">
+                <field name="partner_status" type="row"/>
+                <field name="hcp_worker_count" type="measure"/>
+                <field name="hcp_total_works" type="measure"/>
+                <field name="hcp_completed_works" type="measure"/>
+                <field name="hcp_pending_works" type="measure"/>
+                <field name="hcp_cancelled_works" type="measure"/>
+                <field name="hcp_balance_to_pay" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_hcp_partner_reporting" model="ir.actions.act_window">
+        <field name="name">Companies Analysis</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="domain">[('hcp_is_partner_company','=',True)]</field>
+        <field name="search_view_id" ref="view_hcp_company_reporting_search"/>
+        <field name="view_ids" eval="[(5,0,0),
+            (0,0,{'view_mode':'list','view_id':ref('view_hcp_company_list')}),
+            (0,0,{'view_mode':'pivot','view_id':ref('view_hcp_company_pivot')})]"/>
+    </record>
+</odoo>

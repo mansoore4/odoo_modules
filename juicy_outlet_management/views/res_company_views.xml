@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_company_form_juicy_inherit" model="ir.ui.view">
+        <field name="name">res.company.form.juicy.inherit</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Daily Outlet Management" groups="juicy_outlet_management.group_manager">
+                    <field name="juicy_target_food_cost_percent"/>
+                    <field name="juicy_outlet_sequence"/>
+                    <field name="juicy_opening_cash_balance"/>
+                    <field name="juicy_opening_bank_balance"/>
+                    <field name="juicy_franchise_royalty_percent"/>
+                    <field name="juicy_royalty_tax_percent"/>
+                    <field name="juicy_working_partner_percent"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

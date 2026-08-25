@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Daily Food Cost -->
+    <record id="view_juicy_food_cost_daily_report_list" model="ir.ui.view">
+        <field name="name">juicy.food.cost.daily.report.list</field>
+        <field name="model">juicy.food.cost.daily.report</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" default_order="entry_date desc">
+                <field name="entry_date"/>
+                <field name="company_id"/>
+                <field name="total_direct_expenses" sum="Total"/>
+                <field name="sales_amount" sum="Total"/>
+                <field name="food_cost_percent"
+                       decoration-danger="food_cost_percent &gt; 40"
+                       decoration-warning="food_cost_percent &gt;= 35 and food_cost_percent &lt;= 40"
+                       decoration-success="food_cost_percent &lt; 35"/>
+                <field name="target_food_cost_percent" optional="show"/>
+                <field name="variance_percent" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_juicy_food_cost_daily_report_search" model="ir.ui.view">
+        <field name="name">juicy.food.cost.daily.report.search</field>
+        <field name="model">juicy.food.cost.daily.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                <field name="entry_date"/>
+                <group>
+                    <filter name="group_outlet" string="Outlet" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'entry_date:day'}"/>
+                    <filter name="group_week" string="Week" context="{'group_by': 'entry_date:week'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'entry_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_juicy_food_cost_daily_report" model="ir.actions.act_window">
+        <field name="name">Daily Food Cost</field>
+        <field name="res_model">juicy.food.cost.daily.report</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_juicy_food_cost_daily_report_search"/>
+    </record>
+
+    <!-- Monthly Food Cost -->
+    <record id="view_juicy_food_cost_monthly_report_list" model="ir.ui.view">
+        <field name="name">juicy.food.cost.monthly.report.list</field>
+        <field name="model">juicy.food.cost.monthly.report</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" default_order="month_year desc">
+                <field name="month_year"/>
+                <field name="company_id"/>
+                <field name="total_direct_expenses" sum="Total"/>
+                <field name="sales_amount" sum="Total"/>
+                <field name="food_cost_percent"
+                       decoration-danger="food_cost_percent &gt; 40"
+                       decoration-warning="food_cost_percent &gt;= 35 and food_cost_percent &lt;= 40"
+                       decoration-success="food_cost_percent &lt; 35"/>
+                <field name="target_food_cost_percent" optional="show"/>
+                <field name="variance_percent" optional="show"/>
+                <field name="previous_month_food_cost_percent" optional="hide"/>
+                <field name="trend_percent" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_juicy_food_cost_monthly_report_search" model="ir.ui.view">
+        <field name="name">juicy.food.cost.monthly.report.search</field>
+        <field name="model">juicy.food.cost.monthly.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                <field name="month_year"/>
+                <group>
+                    <filter name="group_outlet" string="Outlet" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'month_year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_juicy_food_cost_monthly_report" model="ir.actions.act_window">
+        <field name="name">Monthly Food Cost</field>
+        <field name="res_model">juicy.food.cost.monthly.report</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_juicy_food_cost_monthly_report_search"/>
+    </record>
+
+</odoo>

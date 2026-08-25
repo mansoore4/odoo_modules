@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_juicy_monthly_settlement_pl_statement_list" model="ir.ui.view">
+        <field name="name">juicy.monthly.settlement.pl.statement.list</field>
+        <field name="model">juicy.monthly.settlement</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false"
+                  decoration-success="statement_net_profit &gt; 0" decoration-danger="statement_net_profit &lt; 0">
+                <field name="month_year"/>
+                <field name="company_id"/>
+                <field name="total_revenue_from_roll" sum="Total"/>
+                <field name="total_revenue_from_juicy" sum="Total"/>
+                <field name="statement_direct_expenses_total" sum="Total"/>
+                <field name="statement_gross_profit" sum="Total"/>
+                <field name="statement_indirect_expenses_daily_total" sum="Total" optional="hide"/>
+                <field name="statement_net_profit" sum="Total"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_juicy_monthly_settlement_pl_statement_form" model="ir.ui.view">
+        <field name="name">juicy.monthly.settlement.pl.statement.form</field>
+        <field name="model">juicy.monthly.settlement</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false" string="P&amp;L Statement">
+                <header>
+                    <button name="%(action_report_juicy_monthly_settlement_pl_statement)d"
+                            type="action" string="Print PDF" class="btn-primary"
+                            invisible="not company_id"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="company_id"/></h1>
+                        <h2><field name="month_year"/></h2>
+                    </div>
+                    <div class="alert alert-info" role="alert">
+                        This Month's Branch P&amp;L - folds this outlet/month's Daily
+                        Entries together with the Roll Worker Expenses, Sales
+                        Deductions, Direct and Indirect Expenses entered on the
+                        Monthly Settlement.
+                    </div>
+
+                    <h4>A. Revenue from Kolkatha Roll Sales</h4>
+                    <group>
+                        <group>
+                            <field name="total_roll_sale_for_month"/>
+                            <field name="roll_royalty_percent"/>
+                            <field name="roll_royalty_due" string="This Month's Royalty"/>
+                        </group>
+                    </group>
+                    <field name="roll_expense_line_ids" readonly="1" nolabel="1">
+                        <list>
+                            <field name="category_id"/>
+                            <field name="description"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <group>
+                        <group>
+                            <field name="total_revenue_from_roll" string="Total A"/>
+                        </group>
+                    </group>
+
+                    <h4>B. Revenue from Juicy Sales</h4>
+                    <group>
+                        <group>
+                            <field name="total_juicy_sales_for_month" string="Juicy Sale"/>
+                        </group>
+                    </group>
+                    <field name="sales_deduction_line_ids" readonly="1" nolabel="1">
+                        <list>
+                            <field name="category_id"/>
+                            <field name="description"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <group>
+                        <group>
+                            <field name="total_revenue_from_juicy" string="Total B"/>
+                        </group>
+                    </group>
+
+                    <h4>C. Direct Expenses</h4>
+                    <p class="text-muted mb-1">From Daily Entries (this month), by category:</p>
+                    <field name="daily_direct_expense_breakdown" nolabel="1"/>
+                    <p class="text-muted mb-1 mt-2">Added at month-end (this Settlement):</p>
+                    <field name="direct_expense_line_ids" readonly="1" nolabel="1">
+                        <list>
+                            <field name="category_id"/>
+                            <field name="description"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <group>
+                        <group>
+                            <field name="statement_food_cost_percent"/>
+                            <field name="statement_direct_expenses_total" string="Total C"/>
+                        </group>
+                    </group>
+
+                    <h4 class="text-bg-light p-2">Gross Profit from Total Sales (A + B - C)</h4>
+                    <group>
+                        <group>
+                            <field name="statement_gross_profit" nolabel="1" class="fw-bold fs-5"/>
+                        </group>
+                    </group>
+
+                    <h4>D. Indirect Expenses</h4>
+                    <p class="text-muted mb-1">Added at month-end (this Settlement):</p>
+                    <field name="indirect_expense_line_ids" readonly="1" nolabel="1">
+                        <list>
+                            <field name="category_id"/>
+                            <field name="employee_id" invisible="not requires_employee"/>
+                            <field name="job_id" invisible="not requires_employee"/>
+                            <field name="description"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="requires_employee" column_invisible="1"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <group>
+                        <group>
+                            <field name="total_indirect_expenses" string="Total D"/>
+                        </group>
+                    </group>
+
+                    <h4>E. Indirect Expenses from Daily Sales Entry Sheet (Deductions)</h4>
+                    <p class="text-muted mb-1">Total Salary Expense (This Month) - Salary/Advance paid via Daily Entries + Pending Salary from the Employee Salary register:</p>
+                    <field name="daily_salary_breakdown" nolabel="1"/>
+                    <p class="text-muted mb-1 mt-2">Other expenses, by category:</p>
+                    <field name="daily_indirect_expense_breakdown" nolabel="1"/>
+                    <group>
+                        <group>
+                            <field name="total_daily_salary_advance"/>
+                            <field name="total_pending_salary_for_month"/>
+                        </group>
+                        <group>
+                            <field name="statement_indirect_expenses_daily_total" string="Total E"/>
+                        </group>
+                    </group>
+
+                    <h4 class="text-bg-light p-2">Net Profit of This Month (A + B - C - D - E)</h4>
+                    <group>
+                        <group>
+                            <field name="statement_net_profit" nolabel="1" class="fw-bold fs-4"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_juicy_monthly_settlement_pl_statement" model="ir.actions.act_window">
+        <field name="name">Branch P&amp;L Statement</field>
+        <field name="res_model">juicy.monthly.settlement</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_juicy_monthly_settlement_search"/>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_juicy_monthly_settlement_pl_statement_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_juicy_monthly_settlement_pl_statement_form')}),
+        ]"/>
+        <field name="context">{'search_default_this_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No Monthly Settlements yet for this outlet/month.
+            </p>
+        </field>
+    </record>
+
+</odoo>

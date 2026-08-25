@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="juicy_outlet_management.AdminDashboard">
+        <div class="o_juicy_dashboard o_juicy_admin_dashboard">
+            <div class="o_juicy_dashboard_header d-flex align-items-center p-3">
+                <h3 class="mb-0">Admin Panel - Outlet-wise Dashboard</h3>
+            </div>
+            <div class="p-3" t-if="!state.loading">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-lg-4" t-foreach="state.outlets" t-as="outlet" t-key="outlet.company_id[0]">
+                        <div class="o_juicy_outlet_card" t-on-click="() => this.openOutlet(outlet.company_id[0])">
+                            <div class="o_juicy_outlet_name"><t t-esc="outlet.company_id[1]"/></div>
+                            <div class="row g-2 mt-1">
+                                <div class="col-6">
+                                    <div class="o_juicy_tile">
+                                        <div class="o_juicy_tile_label">Yesterday Sale</div>
+                                        <div class="o_juicy_tile_value"><t t-esc="formatAmount(outlet.yesterday_sale, outlet.currencyId)"/></div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="o_juicy_tile">
+                                        <div class="o_juicy_tile_label">This Month Sale</div>
+                                        <div class="o_juicy_tile_value"><t t-esc="formatAmount(outlet.this_month_sale, outlet.currencyId)"/></div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div t-attf-class="o_juicy_tile {{ foodCostClass(outlet.monthly_avg_food_cost_percent) }}">
+                                        <div class="o_juicy_tile_label">Monthly Avg Food Cost %</div>
+                                        <div class="o_juicy_tile_value"><t t-esc="outlet.monthly_avg_food_cost_percent.toFixed(1)"/>%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-muted small mt-2">Click an outlet card to open its Day-wise Financial Dashboard.</p>
+            </div>
+        </div>
+    </t>
+
+</templates>

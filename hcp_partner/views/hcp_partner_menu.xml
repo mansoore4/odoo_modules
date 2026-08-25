@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_hcp_partner_root" name="HCare Partner"
+              sequence="60"
+              web_icon="hcp_partner,static/description/icon.png"
+              groups="hcp_partner.group_hcp_partner_manager,hcp_partner.group_hcp_partner_user"/>
+
+    <!-- Companies -->
+    <menuitem id="menu_hcp_partner_companies" name="Companies"
+              parent="menu_hcp_partner_root" sequence="10"
+              action="action_hcp_partner_companies"
+              groups="hcp_partner.group_hcp_partner_manager"/>
+
+    <!-- Workers -->
+    <menuitem id="menu_hcp_partner_workers" name="Workers"
+              parent="menu_hcp_partner_root" sequence="20"
+              action="action_hcp_workers"
+              groups="hcp_partner.group_hcp_partner_manager,hcp_partner.group_hcp_partner_user"/>
+
+    <!-- Dispatch -->
+    <menuitem id="menu_hcp_partner_dispatch" name="Dispatch Board"
+              parent="menu_hcp_partner_root" sequence="30"
+              action="action_hcp_dispatch"
+              groups="hcp_partner.group_hcp_partner_manager,hcp_partner.group_hcp_partner_user"/>
+
+    <!-- Settlements -->
+    <menuitem id="menu_hcp_partner_settlements" name="Settlements"
+              parent="menu_hcp_partner_root" sequence="40"
+              action="action_hcp_settlements"
+              groups="hcp_partner.group_hcp_partner_manager"/>
+
+    <!-- Work History -->
+    <menuitem id="menu_hcp_partner_work_history" name="Work History"
+              parent="menu_hcp_partner_root" sequence="50"
+              action="action_hcp_work_history"
+              groups="hcp_partner.group_hcp_partner_manager,hcp_partner.group_hcp_partner_user"/>
+
+    <!-- Reporting -->
+    <menuitem id="menu_hcp_partner_reporting" name="Reporting"
+              parent="menu_hcp_partner_root" sequence="60"
+              action="action_hcp_partner_reporting"
+              groups="hcp_partner.group_hcp_partner_manager"/>
+</odoo>

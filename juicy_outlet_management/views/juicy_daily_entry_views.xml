@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_juicy_daily_entry_list" model="ir.ui.view">
+        <field name="name">juicy.daily.entry.list</field>
+        <field name="model">juicy.daily.entry</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="entry_date"/>
+                <field name="company_id"/>
+                <field name="sales_amount" sum="Total"/>
+<!--                <field name="net_day_result" sum="Total"/>-->
+                <field name="collection_variance"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_juicy_daily_entry_form" model="ir.ui.view">
+        <field name="name">juicy.daily.entry.form</field>
+        <field name="model">juicy.daily.entry</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="%(juicy_outlet_management.action_report_juicy_daily_entry)d"
+                            type="action" string="Print" icon="fa-print"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="company_id" placeholder="Outlet" options="{'no_create': True}"
+                                   domain="[('id', 'in', allowed_company_ids)]"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="entry_date"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="entered_by" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Sales">
+                        <group>
+                            <field name="juicy_sale_amount"/>
+                            <field name="roll_sale_amount"/>
+                        </group>
+                        <group>
+                            <field name="sales_amount" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Payment Received by Method">
+                        <group>
+                            <field name="cash_amount"/>
+                            <field name="bank_amount"/>
+                            <field name="card_amount"/>
+                        </group>
+                        <group>
+                            <field name="swiggy_sale_amount"/>
+                            <field name="zomato_sale_amount"/>
+                            <field name="other_online_sale_amount"/>
+                        </group>
+                        <group>
+                            <field name="total_collected" readonly="1"/>
+                            <field name="collection_variance" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Kolkatha Roll Payments">
+                            <field name="roll_payment_line_ids">
+                                <list editable="bottom">
+                                    <field name="amount" sum="Total"/>
+                                    <field name="payment_mode"/>
+                                    <field name="remarks"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Direct Expenses">
+                            <field name="direct_expense_line_ids">
+                                <list editable="bottom">
+                                    <field name="category_id"
+                                           domain="[('expense_type', '=', 'direct')]"
+                                           context="{'default_expense_type': 'direct'}"/>
+                                    <field name="description"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="payment_mode"/>
+                                    <field name="expense_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Indirect Expenses">
+                            <field name="indirect_expense_line_ids">
+                                <list editable="bottom">
+                                    <field name="category_id"
+                                           domain="[('expense_type', '=', 'indirect'),
+                                                    ('is_monthly_salary', '=', False)]"
+                                           context="{'default_expense_type': 'indirect'}"/>
+                                    <field name="employee_id"
+                                           invisible="not requires_employee"
+                                           required="requires_employee"/>
+                                    <field name="job_id"
+                                           invisible="not requires_employee"
+                                           readonly="1"/>
+                                    <field name="description"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="payment_mode"/>
+                                    <field name="requires_employee" column_invisible="1"/>
+                                    <field name="salary_advance_id" column_invisible="1"/>
+                                    <field name="expense_type" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Totals &amp; Remarks">
+                            <group>
+                                <group>
+                                    <field name="total_roll_paid_amount" readonly="1"/>
+                                    <field name="total_direct_expenses" readonly="1"/>
+                                    <field name="total_indirect_expenses" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="total_salary_advance" readonly="1"/>
+<!--                                    <field name="net_day_result" readonly="1"/>-->
+                                </group>
+                            </group>
+                            <group string="Today's Cash / Bank / Card Reconciliation">
+                                <group>
+                                    <field name="cash_balance_after_expenses" readonly="1"/>
+                                    <field name="bank_balance_after_expenses" readonly="1"/>
+                                    <field name="card_balance_after_expenses" readonly="1"/>
+                                </group>
+                            </group>
+                            <field name="remarks" placeholder="Free-text notes from the accountant..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_juicy_daily_entry_search" model="ir.ui.view">
+        <field name="name">juicy.daily.entry.search</field>
+        <field name="model">juicy.daily.entry</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                <field name="entry_date"/>
+                <filter name="this_month" string="This Month"
+                        domain="[('entry_date', '&gt;=', context_today().strftime('%Y-%m-01'))]"/>
+                <group>
+                    <filter name="group_outlet" string="Outlet" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_week" string="Week" context="{'group_by': 'entry_date:week'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'entry_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_juicy_daily_entry" model="ir.actions.act_window">
+        <field name="name">Daily Data Entry</field>
+        <field name="res_model">juicy.daily.entry</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_this_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create today's Daily Outlet Summary Entry.
+            </p>
+        </field>
+    </record>
+
+</odoo>

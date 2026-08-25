@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_juicy_monthly_settlement_pl_statement" model="ir.actions.report">
+        <field name="name">Branch P&amp;L Statement</field>
+        <field name="model">juicy.monthly.settlement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">juicy_outlet_management.report_juicy_monthly_settlement_pl_statement_document</field>
+        <field name="print_report_name">'Branch P&amp;L Statement - %s' % (object.display_name)</field>
+        <field name="binding_model_id" ref="model_juicy_monthly_settlement"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_juicy_monthly_settlement_pl_statement_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="text-center">This Month's Branch P&amp;L</h2>
+                        <h4>
+                            <span t-field="o.company_id"/> -
+                            <span t-esc="o.month_year.strftime('%B %Y') if o.month_year else ''"/>
+                        </h4>
+
+                        <h5 class="text-bg-light p-2">A. Revenue from Kolkatha Roll Sales</h5>
+                        <table class="table table-sm table-bordered">
+                            <tbody>
+                                <tr>
+                                    <td>This month's Royalty (<span t-field="o.roll_royalty_percent"/>% of Roll Sale)</td>
+                                    <td class="text-end"><span t-field="o.roll_royalty_due"/></td>
+                                </tr>
+                                <tr t-foreach="o.roll_expense_line_ids" t-as="line">
+                                    <td><span t-field="line.description"/></td>
+                                    <td class="text-end"><span t-field="line.amount"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td>Total A</td>
+                                    <td class="text-end"><span t-field="o.total_revenue_from_roll"/></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <h5 class="text-bg-light p-2">B. Revenue from Juicy Sales</h5>
+                        <table class="table table-sm table-bordered">
+                            <tbody>
+                                <tr>
+                                    <td>Juicy Sale</td>
+                                    <td class="text-end"><span t-field="o.total_juicy_sales_for_month"/></td>
+                                </tr>
+                                <tr t-foreach="o.sales_deduction_line_ids" t-as="line">
+                                    <td><span t-field="line.description"/></td>
+                                    <td class="text-end"><span t-field="line.amount"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td>Total B</td>
+                                    <td class="text-end"><span t-field="o.total_revenue_from_juicy"/></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <h5 class="text-bg-light p-2">C. Direct Expenses</h5>
+                        <p class="text-muted mb-1">From Daily Entries (this month), by category:</p>
+                        <t t-out="o.daily_direct_expense_breakdown"/>
+                        <p class="text-muted mb-1 mt-2">Added at month-end (this Settlement):</p>
+                        <table class="table table-sm table-bordered">
+                            <tbody>
+                                <tr t-if="not o.direct_expense_line_ids">
+                                    <td class="text-muted">No entries.</td>
+                                </tr>
+                                <tr t-foreach="o.direct_expense_line_ids" t-as="line">
+                                    <td><span t-field="line.description"/></td>
+                                    <td class="text-end"><span t-field="line.amount"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td>Total C (Food Cost <span t-field="o.statement_food_cost_percent"/>%)</td>
+                                    <td class="text-end"><span t-field="o.statement_direct_expenses_total"/></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <table class="table table-sm table-bordered">
+                            <tr class="fw-bold text-bg-light">
+                                <td>Gross Profit from Total Sales (A + B - C)</td>
+                                <td class="text-end"><span t-field="o.statement_gross_profit"/></td>
+                            </tr>
+                        </table>
+
+                        <h5 class="text-bg-light p-2">D. Indirect Expenses</h5>
+                        <table class="table table-sm table-bordered">
+                            <tbody>
+                                <tr t-if="not o.indirect_expense_line_ids">
+                                    <td class="text-muted">No entries.</td>
+                                </tr>
+                                <tr t-foreach="o.indirect_expense_line_ids" t-as="line">
+                                    <td><span t-field="line.description"/></td>
+                                    <td class="text-end"><span t-field="line.amount"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td>Total D</td>
+                                    <td class="text-end"><span t-field="o.total_indirect_expenses"/></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <h5 class="text-bg-light p-2">E. Indirect Expenses from Daily Sales Entry Sheet (Deductions)</h5>
+                        <p class="text-muted mb-1">
+                            Total Salary Expense (This Month): <span t-field="o.total_daily_salary_advance"/> paid via Daily Entries
+                            + <span t-field="o.total_pending_salary_for_month"/> pending (Employee Salary register):
+                        </p>
+                        <t t-out="o.daily_salary_breakdown"/>
+                        <p class="text-muted mb-1 mt-2">Other expenses, by category:</p>
+                        <t t-out="o.daily_indirect_expense_breakdown"/>
+                        <table class="table table-sm table-bordered mt-1">
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td>Total E</td>
+                                    <td class="text-end"><span t-field="o.statement_indirect_expenses_daily_total"/></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <table class="table table-sm table-bordered">
+                            <tr class="fw-bold text-bg-light fs-5">
+                                <td>Net Profit of This Month (A + B - C - D - E)</td>
+                                <td class="text-end"><span t-field="o.statement_net_profit"/></td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

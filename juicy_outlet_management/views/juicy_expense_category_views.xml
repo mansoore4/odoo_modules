@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_juicy_expense_category_list" model="ir.ui.view">
+        <field name="name">juicy.expense.category.list</field>
+        <field name="model">juicy.expense.category</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="expense_type"/>
+                <field name="is_salary_advance"/>
+                <field name="is_overtime"/>
+                <field name="is_monthly_salary"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_juicy_expense_category_form" model="ir.ui.view">
+        <field name="name">juicy.expense.category.form</field>
+        <field name="model">juicy.expense.category</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <group>
+                        <field name="name"/>
+                        <field name="expense_type"/>
+                        <field name="sequence"/>
+                        <field name="is_salary_advance"/>
+                        <field name="is_overtime"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_juicy_expense_category_search" model="ir.ui.view">
+        <field name="name">juicy.expense.category.search</field>
+        <field name="model">juicy.expense.category</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_expense_type" string="Applies To" context="{'group_by': 'expense_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_juicy_expense_category" model="ir.actions.act_window">
+        <field name="name">Expense Categories</field>
+        <field name="res_model">juicy.expense.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_juicy_expense_category_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create an Expense Category to use on Direct/Indirect Expense lines.
+            </p>
+        </field>
+    </record>
+
+</odoo>

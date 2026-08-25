@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_juicy_purchase_product_comparison" model="ir.actions.report">
+        <field name="name">Product Purchase Comparison</field>
+        <field name="model">juicy.purchase.product.comparison</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">juicy_purchase_comparison.report_juicy_purchase_product_comparison_document</field>
+        <field name="print_report_name">'Product Purchase Comparison - %s' % (object.product_id.name or '')</field>
+        <field name="binding_model_id" ref="model_juicy_purchase_product_comparison"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_juicy_purchase_product_comparison_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Product Purchase Comparison</h2>
+                        <p><strong>Item:</strong> <span t-field="o.product_id"/></p>
+                        <div class="row">
+                            <div class="col-6">
+                                <h4>Cost by Outlet</h4>
+                                <table class="table table-sm table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Outlet</th>
+                                            <th class="text-end">Quantity</th>
+                                            <th>UoM</th>
+                                            <th class="text-end">Avg. Cost / Unit</th>
+                                            <th class="text-end">Total Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="o.outlet_line_ids" t-as="line"
+                                            t-attf-class="{{ 'table-danger' if line.is_highest else 'table-success' if line.is_lowest else '' }}">
+                                            <td><span t-field="line.company_id"/></td>
+                                            <td class="text-end"><span t-field="line.quantity"/></td>
+                                            <td><span t-field="line.product_uom_id"/></td>
+                                            <td class="text-end"><span t-field="line.unit_price"/></td>
+                                            <td class="text-end"><span t-field="line.total_amount"/></td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot t-if="o.outlet_line_ids">
+                                        <tr class="fw-bold">
+                                            <td colspan="4">Total</td>
+                                            <td class="text-end">
+                                                <span t-esc="sum(o.outlet_line_ids.mapped('total_amount'))"
+                                                      t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <h4>Cost by Vendor</h4>
+                                <table class="table table-sm table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Vendor</th>
+                                            <th class="text-end">Quantity</th>
+                                            <th>UoM</th>
+                                            <th class="text-end">Avg. Cost / Unit</th>
+                                            <th class="text-end">Total Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="o.vendor_line_ids" t-as="line"
+                                            t-attf-class="{{ 'table-danger' if line.is_highest else 'table-success' if line.is_lowest else '' }}">
+                                            <td><span t-field="line.vendor_id"/></td>
+                                            <td class="text-end"><span t-field="line.quantity"/></td>
+                                            <td><span t-field="line.product_uom_id"/></td>
+                                            <td class="text-end"><span t-field="line.unit_price"/></td>
+                                            <td class="text-end"><span t-field="line.total_amount"/></td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot t-if="o.vendor_line_ids">
+                                        <tr class="fw-bold">
+                                            <td colspan="4">Total</td>
+                                            <td class="text-end">
+                                                <span t-esc="sum(o.vendor_line_ids.mapped('total_amount'))"
+                                                      t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

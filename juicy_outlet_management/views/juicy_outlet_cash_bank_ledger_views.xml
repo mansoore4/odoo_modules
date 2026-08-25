@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_juicy_outlet_cash_bank_ledger_list" model="ir.ui.view">
+        <field name="name">juicy.outlet.cash.bank.ledger.list</field>
+        <field name="model">juicy.outlet.cash.bank.ledger</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" default_order="entry_date desc">
+                <field name="entry_date"/>
+                <field name="company_id"/>
+                <field name="cash_balance"/>
+                <field name="bank_balance"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_juicy_outlet_cash_bank_ledger_search" model="ir.ui.view">
+        <field name="name">juicy.outlet.cash.bank.ledger.search</field>
+        <field name="model">juicy.outlet.cash.bank.ledger</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                <field name="entry_date"/>
+                <group>
+                    <filter name="group_outlet" string="Outlet" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_juicy_outlet_cash_bank_ledger" model="ir.actions.act_window">
+        <field name="name">Cash / Bank Ledger</field>
+        <field name="res_model">juicy.outlet.cash.bank.ledger</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_outlet': 1}</field>
+    </record>
+
+</odoo>

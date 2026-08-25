@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_juicy_monthly_settlement_sales_analysis" model="ir.actions.report">
+        <field name="name">Sales Analysis</field>
+        <field name="model">juicy.monthly.settlement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">juicy_outlet_management.report_juicy_monthly_settlement_sales_analysis_document</field>
+        <field name="print_report_name">'Sales Analysis - %s' % (object.display_name)</field>
+        <field name="binding_model_id" ref="model_juicy_monthly_settlement"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_juicy_monthly_settlement_sales_analysis_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="lines" t-value="o._get_sales_analysis_lines()"/>
+                <t t-set="totals" t-value="o._get_sales_analysis_totals(lines)"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Sales Analysis</h2>
+                        <h4>
+                            <span t-field="o.company_id"/> -
+                            <span t-esc="o.month_year.strftime('%B %Y') if o.month_year else ''"/>
+                        </h4>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th class="text-end">EXP</th>
+                                    <th class="text-end">Swiggy</th>
+                                    <th class="text-end">Zomato</th>
+                                    <th class="text-end">Juicy</th>
+                                    <th class="text-end">Roll</th>
+                                    <th class="text-end">Total Sale</th>
+                                    <th class="text-end">Food Cost %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-if="not lines">
+                                    <td colspan="8" class="text-muted">
+                                        No Daily Entries recorded for this outlet/month.
+                                    </td>
+                                </tr>
+                                <tr t-foreach="lines" t-as="line">
+                                    <td><span t-field="line.entry_date"/></td>
+                                    <td class="text-end"><span t-field="line.total_direct_expenses"/></td>
+                                    <td class="text-end"><span t-field="line.swiggy_sale_amount"/></td>
+                                    <td class="text-end"><span t-field="line.zomato_sale_amount"/></td>
+                                    <td class="text-end"><span t-field="line.juicy_sale_amount"/></td>
+                                    <td class="text-end"><span t-field="line.roll_sale_amount"/></td>
+                                    <td class="text-end"><span t-field="line.total_sale"/></td>
+                                    <td class="text-end"><span t-field="line.daily_food_cost_percent"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot t-if="lines">
+                                <tr class="fw-bold">
+                                    <td>Total</td>
+                                    <td class="text-end"><span t-esc="totals['total_direct_expenses']"/></td>
+                                    <td class="text-end"><span t-esc="totals['swiggy_sale_amount']"/></td>
+                                    <td class="text-end"><span t-esc="totals['zomato_sale_amount']"/></td>
+                                    <td class="text-end"><span t-esc="totals['juicy_sale_amount']"/></td>
+                                    <td class="text-end"><span t-esc="totals['roll_sale_amount']"/></td>
+                                    <td class="text-end"><span t-esc="totals['total_sale']"/></td>
+                                    <td class="text-end"><span t-esc="totals['daily_food_cost_percent']"/>%</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

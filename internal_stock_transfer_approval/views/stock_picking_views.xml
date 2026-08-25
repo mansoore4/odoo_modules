@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_picking_form_inherit_transfer" model="ir.ui.view">
+        <field name="name">stock.picking.form.transfer.workflow</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+
+            <!-- There are two state statusbars in header (one for incoming, one for others) -->
+            <xpath expr="//header/field[@name='state'][@widget='statusbar'][1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//header/field[@name='state'][@widget='statusbar'][2]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+
+
+            <!-- Mark as Todo -->
+            <xpath expr="//button[@name='action_confirm']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Check Availability -->
+            <xpath expr="//button[@name='action_assign']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Validate button 1 (oe_highlight) -->
+            <xpath expr="//button[@name='button_validate'][1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Validate button 2 (normal) -->
+            <xpath expr="//button[@name='button_validate'][2]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Cancel -->
+            <xpath expr="//button[@name='action_cancel']" position="attributes">
+                <attribute name="invisible">transfer_state != 'done'</attribute>
+            </xpath>
+
+
+
+
+            <xpath expr="//header" position="inside">
+
+                <button name="action_submit_request"
+                        string="Submit Request"
+                        type="object"
+                        class="btn-primary"
+                        invisible="transfer_state != 'draft'"/>
+
+                <button name="action_approve_transfer"
+                        string="Approve"
+                        type="object"
+                        class="btn-success"
+                        invisible="not is_current_approver"/>
+
+                <button name="action_reject_transfer"
+                        string="Reject"
+                        type="object"
+                        class="btn-danger"
+                        invisible="not is_current_approver"/>
+
+                <button name="action_dispatch_transfer"
+                        string="Dispatch"
+                        type="object"
+                        class="btn-warning"
+                        groups="stock.group_stock_manager"
+                        invisible="transfer_state != 'approved'"/>
+
+                <button name="action_receive_transfer"
+                        string="Receive"
+                        type="object"
+                        class="btn-info"
+                        groups="stock.group_stock_manager"
+                        invisible="transfer_state != 'in_transit'"/>
+
+            </xpath>
+
+
+            <xpath expr="//header" position="inside">
+
+                <field name="transfer_state"
+                       widget="statusbar"
+                       statusbar_visible="draft,requested,approved,in_transit,done,rejected"/>
+
+            </xpath>
+
+
+
+            <xpath expr="//sheet/notebook" position="inside">
+
+                <page string="Transfer Details">
+
+                    <group>
+                        <group>
+                            <field name="requested_by"/>
+                            <field name="approved_users_ids" readonly="1" widget="many2many_tags"/>
+                            <field name="dispatched_by"/>
+                            <field name="received_by"/>
+                        </group>
+
+                        <group>
+                            <field name="request_date"/>
+                            <field name="approved_date"/>
+                            <field name="dispatch_date"/>
+                            <field name="received_date"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <field name="remarks"/>
+                        <field name="rejection_reason"/>
+                    </group>
+
+                </page>
+
+            </xpath>
+            <xpath expr="//field[@name='move_ids']//field[@name='product_uom_qty']" position="after">
+                <field name="qty_available_source" readonly="1" optional="show"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

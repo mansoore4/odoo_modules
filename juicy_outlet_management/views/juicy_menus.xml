@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_juicy_root" name="Outlet Management"
+              sequence="10" web_icon="juicy_outlet_management,static/description/icon.png"/>
+
+    <!-- Dashboard -->
+    <menuitem id="menu_juicy_dashboard" name="Dashboard"
+              parent="menu_juicy_root" sequence="5"/>
+    <menuitem id="menu_juicy_admin_outlet_dashboard" name="Admin Panel"
+              parent="menu_juicy_dashboard" action="action_juicy_admin_dashboard" sequence="5"
+              groups="juicy_outlet_management.group_manager"/>
+    <menuitem id="menu_juicy_day_dashboard" name="Day-wise Dashboard"
+              parent="menu_juicy_dashboard" action="action_juicy_day_dashboard" sequence="10"/>
+    <menuitem id="menu_juicy_admin_outlet_dashboard_list" name="List View"
+              parent="menu_juicy_dashboard" action="action_juicy_admin_outlet_dashboard" sequence="15"
+              groups="juicy_outlet_management.group_manager"/>
+
+    <!-- Data Entry -->
+    <menuitem id="menu_juicy_operations" name="Data Entry"
+              parent="menu_juicy_root" sequence="10"/>
+    <menuitem id="menu_juicy_daily_entry" name="Daily Data Entry"
+              parent="menu_juicy_operations" action="action_juicy_daily_entry" sequence="10"/>
+    <menuitem id="menu_juicy_monthly_settlement" name="Monthly Settlement Entry"
+              parent="menu_juicy_operations" action="action_juicy_monthly_settlement" sequence="20"/>
+    <menuitem id="menu_juicy_partner_profit_distribution" name="Partner Profit Distribution"
+              parent="menu_juicy_operations" action="action_juicy_partner_profit_distribution" sequence="30"
+              groups="juicy_outlet_management.group_manager,juicy_outlet_management.group_accountant,juicy_outlet_management.group_partner"/>
+<!--    <menuitem id="menu_juicy_partner_profit_distribution_generate" name="Generate Monthly Distribution"-->
+<!--              parent="menu_juicy_operations" action="action_juicy_partner_profit_distribution_generate" sequence="31"-->
+<!--              groups="juicy_outlet_management.group_manager"/>-->
+
+    <!-- Reports -->
+    <menuitem id="menu_juicy_reports" name="Reports"
+              parent="menu_juicy_root" sequence="20"/>
+<!--    <menuitem id="menu_juicy_branch_pl_report" name="Monthly Branch-wise P&amp;L"-->
+<!--              parent="menu_juicy_reports" action="action_juicy_branch_pl_report" sequence="10"/>-->
+    <menuitem id="menu_juicy_monthly_settlement_pl_statement" name="Branch P&amp;L Statement"
+              parent="menu_juicy_reports" action="action_juicy_monthly_settlement_pl_statement" sequence="9"/>
+<!--    <menuitem id="menu_juicy_food_cost" name="Food Cost Analysis"-->
+<!--              parent="menu_juicy_reports" sequence="12"/>-->
+<!--    <menuitem id="menu_juicy_food_cost_daily_report" name="Daily"-->
+<!--              parent="menu_juicy_food_cost" action="action_juicy_food_cost_daily_report" sequence="10"/>-->
+<!--    <menuitem id="menu_juicy_food_cost_monthly_report" name="Monthly"-->
+<!--              parent="menu_juicy_food_cost" action="action_juicy_food_cost_monthly_report" sequence="20"/>-->
+    <menuitem id="menu_juicy_sales_analysis_report" name="Sales Analysis"
+              parent="menu_juicy_reports" action="action_juicy_sales_analysis_report" sequence="13"/>
+<!--    <menuitem id="menu_juicy_branch_sales_report" name="Branch-wise Sales"-->
+<!--              parent="menu_juicy_reports" action="action_juicy_branch_sales_report" sequence="11"/>-->
+<!--    <menuitem id="menu_juicy_outlet_cash_bank_ledger" name="Cash / Bank Ledger"-->
+<!--              parent="menu_juicy_reports" action="action_juicy_outlet_cash_bank_ledger" sequence="14"/>-->
+    <menuitem id="menu_juicy_kolkatha_roll" name="Kolkatha Roll"
+              parent="menu_juicy_reports" sequence="15"/>
+    <menuitem id="menu_juicy_kolkatha_roll_daily_report" name="Daily Ledger"
+              parent="menu_juicy_kolkatha_roll" action="action_juicy_kolkatha_roll_daily_report" sequence="10"/>
+    <menuitem id="menu_juicy_kolkatha_roll_monthly_statement" name="Monthly Statement"
+              parent="menu_juicy_kolkatha_roll" action="action_juicy_kolkatha_roll_monthly_statement" sequence="15"/>
+    <menuitem id="menu_juicy_kolkatha_roll_pl_report" name="Monthly Royalty P&amp;L"
+              parent="menu_juicy_kolkatha_roll" action="action_juicy_kolkatha_roll_pl_report" sequence="20"/>
+
+    <!-- Salary -->
+    <menuitem id="menu_juicy_payroll" name="Salary"
+              parent="menu_juicy_root" sequence="30"/>
+    <menuitem id="menu_juicy_employee_salary" name="Monthly Employee Salary"
+              parent="menu_juicy_payroll" action="action_juicy_employee_salary" sequence="10"/>
+    <menuitem id="menu_juicy_salary_advance" name="Salary Advances"
+              parent="menu_juicy_payroll" action="action_juicy_salary_advance" sequence="20"/>
+
+    <!-- Configuration -->
+    <menuitem id="menu_juicy_config" name="Configuration"
+              parent="menu_juicy_root" sequence="90"
+              groups="juicy_outlet_management.group_manager"/>
+    <menuitem id="menu_juicy_partner_outlet_share" name="Partner Outlet Share Configuration"
+              parent="menu_juicy_config" action="action_juicy_partner_outlet_share" sequence="30"
+              groups="juicy_outlet_management.group_manager"/>
+    <menuitem id="menu_juicy_expense_category" name="Expense Categories"
+              parent="menu_juicy_config" action="action_juicy_expense_category" sequence="40"/>
+
+</odoo>

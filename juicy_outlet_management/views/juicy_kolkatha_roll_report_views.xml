@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Daily Sale/Paid/Balance ledger -->
+    <record id="view_juicy_kolkatha_roll_daily_report_list" model="ir.ui.view">
+        <field name="name">juicy.kolkatha.roll.daily.report.list</field>
+        <field name="model">juicy.kolkatha.roll.daily.report</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" default_order="entry_date desc">
+                <field name="entry_date"/>
+                <field name="company_id"/>
+                <field name="roll_sale_amount" sum="Total"/>
+                <field name="roll_paid_amount" sum="Total"/>
+                <field name="roll_balance" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_juicy_kolkatha_roll_daily_report_search" model="ir.ui.view">
+        <field name="name">juicy.kolkatha.roll.daily.report.search</field>
+        <field name="model">juicy.kolkatha.roll.daily.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                <field name="entry_date"/>
+                <group>
+                    <filter name="group_outlet" string="Outlet" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'entry_date:day'}"/>
+                    <filter name="group_week" string="Week" context="{'group_by': 'entry_date:week'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'entry_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_juicy_kolkatha_roll_daily_report" model="ir.actions.act_window">
+        <field name="name">Kolkatha Roll - Daily Ledger</field>
+        <field name="res_model">juicy.kolkatha.roll.daily.report</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_juicy_kolkatha_roll_daily_report_search"/>
+        <field name="context">{'search_default_group_outlet': 1}</field>
+    </record>
+
+    <!-- Monthly royalty P&L -->
+    <record id="view_juicy_kolkatha_roll_pl_report_list" model="ir.ui.view">
+        <field name="name">juicy.kolkatha.roll.pl.report.list</field>
+        <field name="model">juicy.kolkatha.roll.pl.report</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" default_order="month_year desc">
+                <field name="month_year"/>
+                <field name="company_id"/>
+                <field name="total_roll_sale" sum="Total"/>
+                <field name="total_roll_paid" sum="Total"/>
+                <field name="roll_balance" sum="Total"/>
+                <field name="royalty_percent"/>
+                <field name="royalty_due" sum="Total"/>
+                <field name="monthly_roll_worker_expenses" sum="Total"/>
+                <field name="total_revenue_from_roll" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_juicy_kolkatha_roll_pl_report_search" model="ir.ui.view">
+        <field name="name">juicy.kolkatha.roll.pl.report.search</field>
+        <field name="model">juicy.kolkatha.roll.pl.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                <field name="month_year"/>
+                <group>
+                    <filter name="group_outlet" string="Outlet" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'month_year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_juicy_kolkatha_roll_pl_report" model="ir.actions.act_window">
+        <field name="name">Kolkatha Roll - Monthly Royalty P&amp;L</field>
+        <field name="res_model">juicy.kolkatha.roll.pl.report</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_juicy_kolkatha_roll_pl_report_search"/>
+    </record>
+
+</odoo>

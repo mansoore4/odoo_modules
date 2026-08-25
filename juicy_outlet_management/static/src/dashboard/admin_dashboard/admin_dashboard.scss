@@ -1,0 +1,25 @@
+.o_juicy_admin_dashboard {
+    .o_juicy_outlet_card {
+        background: var(--o-view-background-color, #fff);
+        border: 1px solid var(--border-color, #dee2e6);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        cursor: pointer;
+        height: 100%;
+        transition: box-shadow 0.15s ease-in-out;
+
+        &:hover {
+            box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.08);
+        }
+
+        .o_juicy_outlet_name {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .o_juicy_tile {
+            padding: 0.5rem 0.75rem;
+        }
+    }
+}

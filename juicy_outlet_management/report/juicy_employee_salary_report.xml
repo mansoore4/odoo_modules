@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_juicy_employee_salary" model="ir.actions.report">
+        <field name="name">Monthly Salary Statement</field>
+        <field name="model">juicy.employee.salary</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">juicy_outlet_management.report_juicy_employee_salary</field>
+        <field name="print_report_name">'Monthly Salary Statement'</field>
+        <field name="binding_model_id" ref="model_juicy_employee_salary"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_juicy_employee_salary">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2>Monthly Salary Statement</h2>
+                    <t t-if="not groups">
+                        <p>No Salary records selected.</p>
+                    </t>
+                    <t t-foreach="groups" t-as="group">
+                        <h4>
+                            <span t-esc="group['company_name']"/> - <span t-esc="group['month_label']"/>
+                        </h4>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Position</th>
+                                    <th>Name</th>
+                                    <th class="text-end">Salary</th>
+                                    <th>Remarks</th>
+                                    <th class="text-end">This Month Salary</th>
+                                    <th class="text-end">Salary Advance</th>
+                                    <th class="text-end">Balance to Pay</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="group['departments']" t-as="dept">
+                                    <tr class="table-light">
+                                        <td colspan="7"><strong t-esc="dept['name']"/></td>
+                                    </tr>
+                                    <tr t-foreach="dept['lines']" t-as="line">
+                                        <td><span t-field="line.position"/></td>
+                                        <td>
+                                            <span t-if="line.employee_id" t-field="line.employee_id"/>
+                                            <span t-if="not line.employee_id" t-field="line.employee_name"/>
+                                        </td>
+                                        <td class="text-end"><span t-field="line.basic_salary"/></td>
+                                        <td><span t-field="line.remarks"/></td>
+                                        <td class="text-end"><span t-field="line.this_month_salary"/></td>
+                                        <td class="text-end"><span t-field="line.advance_deducted"/></td>
+                                        <td class="text-end"><span t-field="line.net_payable_salary"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="4">Total</td>
+                                    <td class="text-end">
+                                        <span t-esc="group['total_this_month_salary']"
+                                              t-options="{'widget': 'monetary', 'display_currency': group['currency_id']}"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-esc="group['total_advance_deducted']"
+                                              t-options="{'widget': 'monetary', 'display_currency': group['currency_id']}"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-esc="group['total_net_payable_salary']"
+                                              t-options="{'widget': 'monetary', 'display_currency': group['currency_id']}"/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_juicy_settlement_salary" model="ir.actions.report">
+        <field name="name">Monthly Salary Statement</field>
+        <field name="model">juicy.monthly.settlement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">juicy_outlet_management.report_juicy_settlement_salary</field>
+        <field name="print_report_name">'Monthly Salary Statement - %s' % (object.display_name)</field>
+        <field name="binding_model_id" ref="model_juicy_monthly_settlement"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_juicy_settlement_salary">
+        <t t-call="juicy_outlet_management.report_juicy_employee_salary"/>
+    </template>
+
+</odoo>

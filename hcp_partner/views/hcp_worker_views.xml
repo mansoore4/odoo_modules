@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hcp_worker_list" model="ir.ui.view">
+        <field name="name">hcp.worker.list</field>
+        <field name="model">hcp.worker</field>
+        <field name="arch" type="xml">
+            <list decoration-success="availability == 'available' and is_active"
+                  decoration-warning="availability == 'busy'"
+                  decoration-muted="not is_active or availability == 'off_duty'">
+                <field name="worker_id_seq" string="Worker ID"/>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="odoo_company_id" groups="base.group_multi_company"/>
+                <field name="phone"/>
+                <field name="service_category_ids" widget="many2many_tags"/>
+                <field name="availability"/>
+                <field name="is_active" string="Active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hcp_worker_form" model="ir.ui.view">
+        <field name="name">hcp.worker.form</field>
+        <field name="model">hcp.worker</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="availability" widget="statusbar"
+                           statusbar_visible="available,busy,off_duty"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                        <h3><field name="worker_id_seq" readonly="1"/></h3>
+                    </div>
+                    <group>
+                        <group string="Profile">
+                            <field name="company_id"/>
+                            <field name="odoo_company_id" groups="base.group_multi_company"/>
+                            <field name="phone"/>
+                            <field name="email"/>
+                            <field name="service_category_ids" widget="many2many_tags"/>
+                            <field name="is_active"/>
+                            <field name="profile_photo_url"/>
+                        </group>
+                        <group string="Identity Documents">
+                            <field name="iqama_number"/>
+                            <field name="iqama_expiry"/>
+                            <field name="iqama_copy_url"/>
+                            <field name="passport_number"/>
+                            <field name="passport_expiry"/>
+                            <field name="passport_copy_url"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hcp_workers" model="ir.actions.act_window">
+        <field name="name">Workers</field>
+        <field name="res_model">hcp.worker</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

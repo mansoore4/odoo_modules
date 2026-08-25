@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_juicy_purchase_product_comparison_form" model="ir.ui.view">
+        <field name="name">juicy.purchase.product.comparison.form</field>
+        <field name="model">juicy.purchase.product.comparison</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="%(action_report_juicy_purchase_product_comparison)d"
+                            type="action" string="Print PDF" class="btn-primary"
+                            invisible="not product_id"/>
+                </header>
+                <field name="currency_id" invisible="1"/>
+                <group>
+                    <field name="product_id" options="{'no_create': True}"/>
+                </group>
+                <group string="Cost by Outlet" invisible="not product_id">
+                    <field name="outlet_line_ids" nolabel="1">
+                        <list create="false" edit="false" delete="false"
+                              decoration-danger="is_highest" decoration-success="is_lowest">
+                            <field name="company_id"/>
+                            <field name="quantity"/>
+                            <field name="product_uom_id"/>
+                            <field name="unit_price"/>
+                            <field name="total_amount" sum="Total"/>
+                            <field name="is_highest" column_invisible="1"/>
+                            <field name="is_lowest" column_invisible="1"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </group>
+                <group string="Cost by Vendor" invisible="not product_id">
+                    <field name="vendor_line_ids" nolabel="1">
+                        <list create="false" edit="false" delete="false"
+                              decoration-danger="is_highest" decoration-success="is_lowest">
+                            <field name="vendor_id"/>
+                            <field name="quantity"/>
+                            <field name="product_uom_id"/>
+                            <field name="unit_price"/>
+                            <field name="total_amount" sum="Total"/>
+                            <field name="is_highest" column_invisible="1"/>
+                            <field name="is_lowest" column_invisible="1"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_juicy_purchase_product_comparison" model="ir.actions.act_window">
+        <field name="name">Product Comparison</field>
+        <field name="res_model">juicy.purchase.product.comparison</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="view_id" ref="view_juicy_purchase_product_comparison_form"/>
+    </record>
+
+</odoo>

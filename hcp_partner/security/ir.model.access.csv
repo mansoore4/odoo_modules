@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hcp_worker_manager,hcp.worker manager,model_hcp_worker,hcp_partner.group_hcp_partner_manager,1,1,1,1
+access_hcp_worker_user,hcp.worker user,model_hcp_worker,hcp_partner.group_hcp_partner_user,1,0,0,0
+access_hcp_settlement_manager,hcp.settlement manager,model_hcp_settlement,hcp_partner.group_hcp_partner_manager,1,1,1,1
+access_hcp_settlement_user,hcp.settlement user,model_hcp_settlement,hcp_partner.group_hcp_partner_user,1,0,0,0
+access_hcp_partner_device_manager,hcp.partner.device manager,model_hcp_partner_device,hcp_partner.group_hcp_partner_manager,1,1,1,1
+access_hcp_partner_device_user,hcp.partner.device user,model_hcp_partner_device,hcp_partner.group_hcp_partner_user,1,1,1,1
+access_hcp_partner_notification_manager,hcp.partner.notification manager,model_hcp_partner_notification,hcp_partner.group_hcp_partner_manager,1,1,1,1
+access_hcp_partner_notification_user,hcp.partner.notification user,model_hcp_partner_notification,hcp_partner.group_hcp_partner_user,1,1,0,1
+access_hcp_booking_partner_manager,hcp.booking partner manager,hcp_v3.model_hcp_booking,hcp_partner.group_hcp_partner_manager,1,1,0,0
+access_hcp_booking_partner_user,hcp.booking partner user,hcp_v3.model_hcp_booking,hcp_partner.group_hcp_partner_user,1,0,0,0

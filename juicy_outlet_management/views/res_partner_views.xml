@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_partner_form_juicy_inherit" model="ir.ui.view">
+        <field name="name">res.partner.form.juicy.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Daily Outlet Management"
+                       groups="juicy_outlet_management.group_manager">
+                    <field name="juicy_is_outlet_partner"/>
+                    <field name="juicy_assigned_outlet_ids" widget="many2many_tags"
+                           invisible="not juicy_is_outlet_partner"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

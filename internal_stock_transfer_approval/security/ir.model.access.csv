@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_transfer_approval_config_admin,transfer.approval.config admin,model_transfer_approval_config,stock.group_stock_manager,1,1,1,1
+access_transfer_approval_config_user,transfer.approval.config user,model_transfer_approval_config,stock.group_stock_user,1,0,0,0
+access_picking_reject_wizard_user,stock.picking.reject.wizard user,model_stock_picking_reject_wizard,stock.group_stock_user,1,1,1,1

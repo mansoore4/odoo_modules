@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="pl_statement_breakdown_table">
+        <table t-if="rows" class="table table-sm mb-0">
+            <tbody>
+                <tr t-foreach="rows" t-as="row">
+                    <td><t t-esc="row['label']"/></td>
+                    <td class="text-end"><t t-esc="row['amount_str']"/></td>
+                </tr>
+            </tbody>
+        </table>
+        <p t-else="" class="text-muted mb-0">No entries this month.</p>
+    </template>
+
+</odoo>
